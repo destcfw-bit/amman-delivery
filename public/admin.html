@@ -104,7 +104,88 @@
 <link rel="stylesheet" href="/assets/amman-theme.css?v=2"><meta name="color-scheme" content="dark"><link rel="stylesheet" href="/assets/amman-standalone.css?v=2">
 <link rel="stylesheet" href="/assets/amman-motion.css?v=1">
 <link rel="stylesheet" href="/assets/amman-black-white.css?v=4">
-</head>
+<style id="amman-responsive-repair">
+body.amman-admin #app .hero-actions .amman-export{background:#103b32!important;border:1px solid #29836a!important;color:#fff!important}
+@media(max-width:800px){
+body.amman-admin,body.amman-admin #app{padding-bottom:0!important;overflow-x:clip}
+body.amman-admin #app .top{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;height:auto!important;min-height:0!important}
+body.amman-admin #app .top .brand{display:flex!important;align-items:center!important;min-width:0!important}
+body.amman-admin #app .top .brand span{display:block!important;max-width:none!important;white-space:normal!important}
+body.amman-admin #app .top-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+body.amman-admin #app .top-actions .btn{min-width:0!important;white-space:normal!important;min-height:44px!important;padding:8px 4px!important}
+body.amman-admin #app .wrap{display:flex!important;flex-direction:column!important;gap:8px!important;padding:0!important;margin:0!important;min-height:0!important;width:100%!important}
+body.amman-admin #app .side{position:relative!important;inset:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;z-index:1!important;border-radius:0!important;padding:8px!important}
+body.amman-admin #app .side .nav{position:static!important;inset:auto!important;height:auto!important;min-height:0!important;margin:0!important;align-items:stretch!important}
+body.amman-admin #app .main{width:100%!important;padding:12px!important;overflow:visible!important;min-height:0!important}
+body.amman-admin #app .cp-live-strip{position:relative!important;inset:auto!important;z-index:auto!important;transform:none!important;margin:0 0 12px!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+body.amman-admin #app .main>.hero{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:16px!important;margin:0 0 16px!important;min-height:0!important;height:auto!important;border:1px solid #67303e!important;border-radius:16px!important;background:linear-gradient(145deg,#301019,#14090e)!important}
+body.amman-admin #app .main>.hero:before,body.amman-admin #app .main>.hero:after{display:none!important}
+body.amman-admin #app .main>.hero h1{font-size:22px!important;overflow-wrap:anywhere}
+body.amman-admin #app .hero-actions{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
+body.amman-admin #app .loc-control-intro{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin-bottom:16px!important}
+body.amman-admin #app .loc-control-top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+body.amman-admin #app .loc-control-top-actions .btn{width:100%!important;min-width:0!important;white-space:normal!important}
+body.amman-admin #app .hero-actions .amman-export{grid-column:1/-1}
+body.amman-admin #app .loc-control-columns,body.amman-admin #app .loc-control-cards{grid-template-columns:minmax(0,1fr)!important}
+body.amman-admin #app .loc-control-intro h2{overflow-wrap:anywhere}
+body.amman-admin #app .table{max-width:100%!important;margin-inline:0!important;width:100%!important;overflow-x:auto!important}
+body.amman-admin #app .input,body.amman-admin #app .select{font-size:16px!important}
+}
+@media(max-width:800px){body.amman-admin #app .side .nav{display:flex!important;flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important}body.amman-admin #app .side .nav button{flex:0 0 auto!important;white-space:nowrap!important;padding:10px!important}body.amman-admin #app .top-actions .am-admin-install-btn{white-space:normal!important}body.amman-admin #app .hero-actions{width:100%!important}body.amman-admin #app .hero-actions .btn{width:100%!important}body.amman-admin #app .table{padding:0!important}}</style><style id="amman-all-sections-layout">
+/* One final layout contract for every admin section, independent of legacy skins. */
+body.amman-admin #app,body.amman-admin #app .wrap,body.amman-admin #app .main{min-width:0!important;max-width:100%}
+body.amman-admin #app .section:not(.active){display:none!important}
+body.amman-admin #app .section.active{display:block!important;min-width:0!important;max-width:100%!important}
+body.amman-admin #app :is(.grid2,.grid3,.stats,.form-grid,.panel,.pb,.ph,.card,.row,.filters,.modal-body){min-width:0!important;max-width:100%!important}
+body.amman-admin #app .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.amman-admin #app .grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.amman-admin #app :is(.ph,.row,.filters){flex-wrap:wrap!important;align-items:center}
+body.amman-admin #app :is(.ph,.row,.filters)>*{min-width:0!important;max-width:100%!important}
+body.amman-admin #app :is(.ph h3,.ph small,.row,.callout,.card,.modal-head b){overflow-wrap:anywhere}
+body.amman-admin #app :is(.btn,.loc-inline-link){white-space:normal;line-height:1.5;min-height:40px}
+body.amman-admin #app .table,body.amman-admin .modal-body .table{display:block!important;overflow-x:auto!important;max-width:100%!important;overscroll-behavior-inline:contain}
+body.amman-admin #app .table table,body.amman-admin .modal-body .table table{width:100%;min-width:max-content}
+body.amman-admin #app .table :is(th,td),body.amman-admin .modal-body .table :is(th,td){position:static!important;box-shadow:none!important}
+body.amman-admin #app .cp-live-strip{position:relative!important;inset:auto!important;z-index:auto!important}
+body.amman-admin .modal.show{display:flex!important;align-items:center!important;justify-content:center!important;z-index:10000!important}
+body.amman-admin .modal-card{display:flex!important;flex-direction:column!important;min-width:0!important;max-width:100%!important;max-height:88dvh!important;overflow:hidden!important}
+body.amman-admin .modal-head{flex:0 0 auto!important;gap:10px;min-width:0}
+body.amman-admin .modal-head .close{flex:0 0 40px}
+body.amman-admin .modal-body{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain}
+body.amman-admin .modal-body :is(img,video,canvas,iframe){max-width:100%!important;height:auto}
+body.amman-admin .modal-body :is(input,select,textarea){min-width:0!important;max-width:100%!important}
+@media(max-width:800px){
+body.amman-admin #app :is(.grid2,.grid3,.form-grid){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+body.amman-admin #app .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+body.amman-admin #app .stat{min-width:0!important;border:1px solid #38232b!important;border-radius:12px!important;overflow-wrap:anywhere}
+body.amman-admin #app .ph{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important}
+body.amman-admin #app .ph>div{width:100%!important}
+body.amman-admin #app .filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+body.amman-admin #app .filters :is(input,select,textarea){grid-column:1/-1;width:100%!important;min-height:44px!important;font-size:16px!important}
+body.amman-admin #app .filters :is(button,a){width:100%!important;min-height:44px!important;display:flex;align-items:center;justify-content:center;text-align:center}
+body.amman-admin #app .filters>:only-child{grid-column:1/-1}
+body.amman-admin #app .row{gap:8px!important;align-items:flex-start!important}
+body.amman-admin #app .row>div{max-width:100%!important;overflow-wrap:anywhere}
+body.amman-admin #app .row .money{white-space:nowrap}
+body.amman-admin #app .pb{padding:12px!important}
+body.amman-admin #app .cp-radar-panel{grid-template-columns:minmax(0,1fr)!important;padding:12px!important}
+body.amman-admin #app .cp-radar-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.amman-admin #app .cp-radar-stat{min-width:0;overflow-wrap:anywhere}
+body.amman-admin #app .table table{min-width:max-content!important}
+body.amman-admin #app .table :is(th,td){font-size:12px!important;padding:10px!important}
+body.amman-admin #app .side .nav{background:transparent!important}
+body.amman-admin #app .side .nav button{min-height:44px!important;flex-shrink:0!important}
+body.amman-admin .modal.show{padding:10px!important}
+body.amman-admin .modal-card{width:100%!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;border-radius:16px!important}
+body.amman-admin .modal-body{padding:12px!important}
+body.amman-admin .modal-body .form-grid{grid-template-columns:minmax(0,1fr)!important}
+body.amman-admin .modal-body :is(input,select,textarea){font-size:16px!important}
+body.amman-admin .modal-body .btn{min-height:44px;white-space:normal}
+body.amman-admin .modal-body .addcap-save{position:static!important}
+body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:10020!important}
+}
+@media(max-width:360px){body.amman-admin #app .filters{grid-template-columns:minmax(0,1fr)!important}}
+</style></head>
 <body class="amman-admin">
 <div id="login" class="login">
  <div class="login-card"><img class="logo" src="/assets/amman-logo.jpeg"><div style="color:var(--orange);font-size:11px;font-weight:900;letter-spacing:2px">ADMIN CENTER</div><h1>AMMAN DELIVERY</h1><p class="muted">لوحة الإدارة والمحاسبة الأسبوعية</p><input id="lu" class="input" value="admin" placeholder="اسم المستخدم"><input id="lp" class="input" type="password" placeholder="كلمة السر" style="margin-top:8px"><button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="loginAdmin()">دخول</button><div id="lerr" style="color:#ff9999;font-size:12px;margin-top:8px"></div></div>
@@ -130,7 +211,7 @@
 <button onclick="go('audit',this)">📝 السجل الإداري</button>
 </div></aside>
 <main class="main">
-<div class="hero"><div><h1>إدارة <span>AMMAN DELIVERY</span> ✦</h1><div class="week" id="weekLabel">جاري تحميل الأسبوع الحالي...</div></div><div class="hero-actions"><button class="btn btn-primary" onclick="go('weekly')">📆 فتح التسكير الأسبوعي</button><button class="btn" onclick="scanGroups()">🔍 فحص أعضاء القروبات</button></div></div>
+<div class="hero"><div><h1>إدارة <span>AMMAN DELIVERY</span> ✦</h1><div class="week" id="weekLabel">جاري تحميل الأسبوع الحالي...</div></div><div class="hero-actions"><button type="button" class="btn btn-green amman-export" onclick="exportCaptainSheet()">📊 تصدير الكباتن Excel</button><button class="btn btn-primary" onclick="go('weekly')">📆 فتح التسكير الأسبوعي</button><button class="btn" onclick="scanGroups()">🔍 فحص أعضاء القروبات</button></div></div>
 
 <section id="s-overview" class="section active">
 <div class="stats">
@@ -1071,7 +1152,7 @@ async function exportCaptainSheet(){
  }catch(e){alert('فشل تصدير الكباتن: '+e.message);}
 }
 </script>
-<button type="button" onclick="exportCaptainSheet()" style="position:fixed;bottom:22px;left:18px;z-index:9000;border:1px solid #29836a;background:#103b32;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;box-shadow:0 5px 18px #0004">📊 تصدير الكباتن Excel</button>
+
 <div id="amAdminInstallModal" class="am-admin-install-overlay" hidden role="dialog" aria-modal="true" aria-label="تعليمات تثبيت تطبيق الإدارة">
   <div class="am-admin-install-dialog" dir="rtl">
     <h3>📲 تثبيت تطبيق AMMAN DELIVERY — الإدارة</h3>
