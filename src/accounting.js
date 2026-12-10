@@ -1,6 +1,7 @@
 const { REACTIONS, normalizePhone, getQuotedId, getReactionTarget, getReaction, getText } = require('./utils');
 const { tx } = require('./db');
 const { downloadWahaMedia } = require('./waha');
+const { hasUnsettledClosedDebt } = require('./closed-week-claim-guard');
 
 async function groupEnabled(client, groupId) {
   const r = await client.query('SELECT active FROM groups WHERE group_id=$1 LIMIT 1', [groupId]);
@@ -103,6 +104,9 @@ async function upsertMessage(client, payload) {
     if (original.rowCount) {
       const o = original.rows[0];
       if (o.sender_phone !== senderPhone) {
+        if (await hasUnsettledClosedDebt(client,senderPhone)) {
+          return {blocked:true,groupId,messageId,captainPhone:senderPhone,participant:payload._moderationParticipant || (String(payload.senderData?.sender||'').endsWith('@lid') ? String(payload.senderData.sender) : senderPhone+'@s.whatsapp.net')};
+        }
         const w = await client.query(`SELECT id FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR SHARE`);
         const weekId = w.rows[0]?.id || null;
         await client.query(`
@@ -554,7 +558,8 @@ async function processEvent(eventRow) {
     if (payload.messageData?.typeMessage === 'reactionMessage') {
       return processReaction(client,eventRow.id,payload);
     }
-    await upsertMessage(client,payload);
+    const outcome = await upsertMessage(client,payload);
+    if (outcome?.blocked) return {status:'blocked_closed_week_debt',moderation:outcome};
     return {status:'stored',message:'message stored'};
   });
 }

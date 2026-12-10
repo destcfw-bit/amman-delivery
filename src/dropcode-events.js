@@ -19,6 +19,7 @@ function normalize(envelope, expectedSession) {
   const timestamp = Number(envelope.timestamp || 0) || (Number.isFinite(receivedTs)&&receivedTs>0?receivedTs:0);
   const payload = {
     provider: 'dropcode',
+    _moderationParticipant: sender.endsWith('@c.us') ? sender.replace(/@c\.us$/, '@s.whatsapp.net') : sender,
     typeWebhook: 'incomingMessageReceived',
     idMessage: reaction ? target + ':reaction:' + sender + ':' + String(envelope.reaction?.emoji||'removed') + ':' + String(envelope.receivedAt||'') : id,
     timestamp,

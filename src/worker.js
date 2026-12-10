@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { pool, initDb } = require('./db');
 const { processEvent } = require('./accounting');
+const { removeBlockedClaim } = require('./closed-week-claim-guard');
 
 const BATCH = Number(process.env.WORKER_BATCH_SIZE || 50);
 const POLL = Number(process.env.WORKER_POLL_MS || 250);
@@ -51,7 +52,11 @@ async function processLoop() {
       const rows = await claimEvents();
       if (!rows.length) { await sleep(POLL); continue; }
       await Promise.all(rows.map(async row => {
-        try { await processEvent(row); await finishEvent(row.id); }
+        try {
+          const result = await processEvent(row);
+          if (result?.moderation) await removeBlockedClaim(result.moderation);
+          await finishEvent(row.id);
+        }
         catch(e) { await failEvent(row,e); }
       }));
     } catch(e) {
