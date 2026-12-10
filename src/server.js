@@ -2891,7 +2891,7 @@ async function queueWeeklyAnnouncement(db,key,weekId){
 }
 async function runScheduledWeeklyClose(){
   const clock=weeklyLocalClock();
-  if(clock.weekday!=='Thu'||clock.hour<20)return;
+  if(clock.weekday!=='Thu'||clock.hour<22)return;
   const db=await pool.connect();let locked=false;
   try{
     locked=(await db.query('SELECT pg_try_advisory_lock(71405291) AS locked')).rows[0].locked;
