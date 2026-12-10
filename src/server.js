@@ -2900,11 +2900,12 @@ async function runScheduledWeeklyClose(){
     const key='weekly:close:'+clock.date;
     if((await db.query('SELECT 1 FROM runtime_status WHERE key=$1',[key])).rowCount)return;
     const floor=(await db.query('SELECT value FROM runtime_status WHERE key=$1',['weekly:floor:'+clock.date])).rows[0]?.value;
-    if(!floor?.week_id||!floor.done){
-      console.warn('WEEKLY CLOSE waiting for complete group floor scan',clock.date);
-      return;
-    }
-    const target=(await db.query('SELECT id,status FROM accounting_weeks WHERE id=$1',[floor.week_id])).rows[0];
+    // Recover the intended Thursday week even if the scheduler marker was lost.
+    // Never select a week opened after Thursday noon (including a new week after manual close).
+    const target=floor?.week_id
+      ? (await db.query('SELECT id,status FROM accounting_weeks WHERE id=$1',[floor.week_id])).rows[0]
+      : (await db.query("SELECT id,status FROM accounting_weeks WHERE starts_at <= (($1::date + time '12:00') AT TIME ZONE 'Asia/Amman') AND (closed_at IS NULL OR closed_at >= (($1::date + time '12:00') AT TIME ZONE 'Asia/Amman')) ORDER BY starts_at DESC,id DESC LIMIT 1",[clock.date])).rows[0];
+    if(!floor?.done)console.warn('WEEKLY CLOSE using recorded charges; floor task incomplete',clock.date);
     if(!target)return;
     if(target.status==='closed'){
       // A manual close already finalized the intended week; never close the new one.
