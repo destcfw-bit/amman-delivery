@@ -1587,15 +1587,15 @@ app.delete('/api/admin/weekly/adjustments/:id',auth,async(req,res)=>{
   await audit('WEEKLY_ADJUSTMENT_DELETED',{id:req.params.id,week_id:w.id}); res.json({ok:true});
 });
 
-app.post('/api/admin/weekly/close',auth,async(req,res)=>{
+async function closeAccountingWeek({expectedWeekId,announcementKey=null}={}){
   const c=await pool.connect();
   try{
     await c.query('BEGIN');
     await c.query('SELECT pg_advisory_xact_lock(250025)');
     const wq=await c.query(`SELECT * FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR UPDATE`);
-    if(!wq.rowCount){await c.query('ROLLBACK');return res.status(409).json({ok:false,error:'NO_OPEN_WEEK'});}
+    if(!wq.rowCount){await c.query('ROLLBACK');return {ok:false,error:'NO_OPEN_WEEK'};}
     const w=wq.rows[0];
-    if(Number(req.body?.expected_week_id)!==Number(w.id)){await c.query('ROLLBACK');return res.status(409).json({ok:false,error:'WEEK_CHANGED',message:'الأسبوع تغيّر؛ حدّث البيانات قبل التسكير.'});}
+    if(Number(expectedWeekId)!==Number(w.id)){await c.query('ROLLBACK');return {ok:false,error:'WEEK_CHANGED',message:'الأسبوع تغيّر؛ حدّث البيانات قبل التسكير.'};}
     // Backfill the immediately previous unpaid week as old balance, including when this
     // feature is deployed in the middle of an already-open week.
     await ensureOldBalanceCarry(c,w.id);
@@ -1678,12 +1678,15 @@ app.post('/api/admin/weekly/close',auth,async(req,res)=>{
       closed_week_id:w.id,new_week_id:nw.rows[0].id,count:rowsQ.rowCount,
       old_balances_carried:carry.rowCount,previous_settlements_consolidated:carriedPrev.rowCount
     }]);
-    await c.query('COMMIT'); res.json({
+    if(announcementKey)await queueWeeklyAnnouncement(c,announcementKey,w.id);
+    await c.query('COMMIT'); return {
       ok:true,closed_week_id:w.id,new_week:nw.rows[0],settlements:rowsQ.rowCount,
       old_balances_carried:carry.rowCount,previous_settlements_consolidated:carriedPrev.rowCount
-    });
-  }catch(e){await c.query('ROLLBACK');res.status(500).json({ok:false,error:'WEEK_CLOSE_FAILED',message:e.message});}finally{c.release();}
-});
+    };
+  }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+}
+app.post('/api/admin/weekly/close',auth,async(req,res)=>{try{const result=await closeAccountingWeek({expectedWeekId:req.body?.expected_week_id});res.status(result.ok?200:409).json(result);}catch(e){res.status(500).json({ok:false,error:'WEEK_CLOSE_FAILED',message:e.message});}});
+
 
 // Administrative clean slate: permanently remove all CLOSED weeks and every
 // old-balance carry into the OPEN week. Never delete the open week's activity.
@@ -2812,6 +2815,139 @@ app.patch('/api/admin/support/:id',auth,async(req,res)=>{try{const status=String
 const { setupNegativeWeeklyTools } = { setupNegativeWeeklyTools: require('./negative-weekly-tools') };
 setupNegativeWeeklyTools({app,pool,auth,getOpenWeek,weeklyRows,normalizePhone,audit});
 
+// Weekly schedule uses Asia/Amman independent of container timezone. Durable keys
+// and a database advisory lock prevent duplicate jobs across restarts/replicas.
+async function runWeeklyMembershipJobs(){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const date=parts.year+'-'+parts.month+'-'+parts.day;
+  const kind=parts.weekday==='Wed'?'scan':parts.weekday==='Thu'&&Number(parts.hour)>=12?'floor':null;
+  if(!kind)return;
+  const key='weekly:'+kind+':'+date;
+  const lock=await pool.connect();let locked=false;
+  try{
+    const l=await lock.query('SELECT pg_try_advisory_lock(71405291) AS locked');locked=l.rows[0].locked;
+    if(!locked)return;
+    const previous=(await lock.query('SELECT value FROM runtime_status WHERE key=$1',[key])).rows[0]?.value||{};
+    if(previous.done)return;
+    let weekId=previous.week_id;
+    if(kind==='floor'&&!weekId){
+      const w=await getOpenWeek(lock);
+      const cutoff=(await lock.query("SELECT ($1::date + time '12:00') AT TIME ZONE 'Asia/Amman' AS at",[date])).rows[0].at;
+      if(new Date(w.starts_at)>new Date(cutoff)){
+        console.warn('WEEKLY FLOOR skipped: open week began after Thursday cutoff');
+        return;
+      }
+      weekId=w.id;
+      await lock.query('INSERT INTO runtime_status(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[key,JSON.stringify({week_id:weekId,done:false})]);
+    }
+    const scan=kind==='scan'?await syncActiveWahaGroupCaptains({source:'WEDNESDAY_SCAN'}):{complete:true,phones:[]};
+    let added=0;
+    if(kind==='floor'){
+      await ensureCaptainExemptions();
+      await lock.query('BEGIN');
+      try{
+        const w=(await lock.query("SELECT * FROM accounting_weeks WHERE id=$1 AND status='open' FOR UPDATE",[weekId])).rows[0];
+        if(!w)throw new Error('SCHEDULED_FLOOR_WEEK_ALREADY_CLOSED');
+        const amount=Number(w.floor_applied_at?w.floor_amount:0.50);
+        if(!Number.isFinite(amount)||amount<=0)throw new Error('INVALID_FLOOR');
+        const ins=await lock.query(`INSERT INTO weekly_charges(week_id,captain_phone,charge_type,amount,note)
+          SELECT $1,cp.phone,'floor',$2,'أرضية الخميس 12 ظهرًا'
+          FROM captains cp WHERE cp.active=true AND ${weeklyFloorActivity}
+          AND NOT EXISTS(SELECT 1 FROM captain_charge_exemptions ex WHERE ex.captain_phone=cp.phone AND ex.floor_exempt=true)
+          ON CONFLICT(week_id,captain_phone,charge_type) DO NOTHING RETURNING captain_phone`,[weekId,amount]);
+        added=ins.rowCount;
+        await lock.query('UPDATE accounting_weeks SET floor_amount=$2,floor_applied_at=COALESCE(floor_applied_at,now()) WHERE id=$1',[weekId,amount]);
+        for(const row of ins.rows)await notifyCaptain(lock,row.captain_phone,'info','تم خصم الأرضية الأسبوعية','تم خصم أرضية '+amount.toFixed(2)+' د.أ.',{week_id:weekId,amount});
+        await lock.query('INSERT INTO audit_log(action,details) VALUES($1,$2)',['SCHEDULED_WEEKLY_FLOOR',{week_id:weekId,confirmed:scan.phones.length,complete:scan.complete,added,amount}]);
+        await lock.query('INSERT INTO runtime_status(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[key,JSON.stringify({week_id:weekId,done:scan.complete,confirmed:scan.phones.length,added})]);
+        await lock.query('COMMIT');
+      }catch(e){await lock.query('ROLLBACK');throw e;}
+    }else{
+      await lock.query('INSERT INTO runtime_status(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[key,JSON.stringify({done:scan.complete,confirmed:scan.phones.length})]);
+    }
+    console.log('AMMAN DELIVERY WEEKLY JOB',{kind,date,complete:scan.complete,confirmed:scan.phones.length,added});
+  }finally{if(locked)await lock.query('SELECT pg_advisory_unlock(71405291)').catch(()=>{});lock.release();}
+}
+
+
+function weeklyLocalClock(now=new Date()){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
+  return {date:p.year+'-'+p.month+'-'+p.day,weekday:p.weekday,hour:Number(p.hour)};
+}
+function announcementCaptainName(value){
+  // Never expose phone numbers, including automatically generated placeholder names.
+  const name=String(value||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/[+＋]?(?:[0-9٠-٩۰-۹][\s().-]*){7,}(?:@(?:c\.us|s\.whatsapp\.net|lid))?/gi,'').replace(/@[^\s]+/g,'').replace(/[\r\n*_~]/g,' ').replace(/\s+/g,' ').trim().slice(0,80);
+  return name||'كابتن';
+}
+async function queueWeeklyAnnouncement(db,key,weekId){
+  const groups=(await db.query('SELECT group_id FROM groups WHERE active=true ORDER BY id')).rows.map(x=>x.group_id);
+  const rows=(await db.query('SELECT captain_name,production,consumption,id FROM weekly_settlements WHERE week_id=$1',[weekId])).rows;
+  const rank=field=>rows.filter(x=>Number(x[field])>0).sort((a,b)=>Number(b[field])-Number(a[field])||Number(a.id)-Number(b.id)).slice(0,3).map((x,i)=>['🥇','🥈','🥉'][i]+' '+announcementCaptainName(x.captain_name)).join('\n')||'لا توجد حركة محتسبة';
+  const captainUrl=String(process.env.AMMAN_CAPTAIN_URL||process.env.PUBLIC_SITE_URL?.replace(/\/$/,'')+'/captain').trim();
+  if(!/^https?:\/\//.test(captainUrl))throw new Error('CAPTAIN_URL_NOT_CONFIGURED');
+  const message=['📢 *AMMAN DELIVERY | تم إغلاق الجرد الأسبوعي*','تم إغلاق الأسبوع وبدء أسبوع جديد.','','🏆 *أفضل 3 منتجين*',rank('production'),'','🔥 *أفضل 3 مستهلكين*',rank('consumption'),'','🔗 *رابط الكباتن:*',captainUrl,'','طريقة الدخول:','• أدخل رقم هاتفك المسجل في النظام.','• أدخل كلمة السر الخاصة بك.','• أول دخول: اطلب كلمة المرور الأولية من الإدارة، ثم غيّرها وأكمل بيانات حسابك وطريقة التحويل.','• يمكنك مراجعة رصيدك وكشف حسابك وتسويتك من داخل الموقع.','','شكرًا لجميع الكباتن، يعطيكم العافية 🤍'].join('\n');
+  const value={done:false,week_id:weekId,message,groups:groups.map(id=>({id,sent:false,attempts:0})),created_at:new Date().toISOString()};
+  await db.query('INSERT INTO runtime_status(key,value) VALUES($1,$2) ON CONFLICT(key) DO NOTHING',[key,JSON.stringify(value)]);
+}
+async function runScheduledWeeklyClose(){
+  const clock=weeklyLocalClock();
+  if(clock.weekday!=='Thu'||clock.hour<20)return;
+  const db=await pool.connect();let locked=false;
+  try{
+    locked=(await db.query('SELECT pg_try_advisory_lock(71405291) AS locked')).rows[0].locked;
+    if(!locked)return;
+    const key='weekly:close:'+clock.date;
+    if((await db.query('SELECT 1 FROM runtime_status WHERE key=$1',[key])).rowCount)return;
+    const floor=(await db.query('SELECT value FROM runtime_status WHERE key=$1',['weekly:floor:'+clock.date])).rows[0]?.value;
+    if(!floor?.week_id||!floor.done){
+      console.warn('WEEKLY CLOSE waiting for complete group floor scan',clock.date);
+      return;
+    }
+    const target=(await db.query('SELECT id,status FROM accounting_weeks WHERE id=$1',[floor.week_id])).rows[0];
+    if(!target)return;
+    if(target.status==='closed'){
+      // A manual close already finalized the intended week; never close the new one.
+      await queueWeeklyAnnouncement(db,key,target.id);
+      return;
+    }
+    const result=await closeAccountingWeek({expectedWeekId:target.id,announcementKey:key});
+    if(result.ok)console.log('AMMAN DELIVERY AUTO WEEK CLOSED',result.closed_week_id);
+    else console.warn('AMMAN DELIVERY AUTO WEEK CLOSE SKIPPED',result.error);
+  }finally{if(locked)await db.query('SELECT pg_advisory_unlock(71405291)').catch(()=>{});db.release();}
+}
+async function deliverWeeklyAnnouncements(){
+  const db=await pool.connect();let locked=false;
+  try{
+    locked=(await db.query('SELECT pg_try_advisory_lock(71405293) AS locked')).rows[0].locked;
+    if(!locked)return;
+    const jobs=(await db.query("SELECT key,value FROM runtime_status WHERE key LIKE 'weekly:close:%' AND COALESCE(value->>'done','false')='false' ORDER BY key LIMIT 5")).rows;
+    for(const job of jobs){
+      const value=job.value;
+      for(const group of value.groups||[]){
+        if(group.sent||group.attempts>=12)continue;
+        if(group.next_attempt_at&&Date.now()<Date.parse(group.next_attempt_at))continue;
+        // Persist the attempt before sending. A network timeout is ambiguous; avoid
+        // blindly re-sending a potentially delivered message.
+        group.attempts=(group.attempts||0)+1;
+        group.next_attempt_at=new Date(Date.now()+5*60*1000).toISOString();
+        await db.query('UPDATE runtime_status SET value=$2,updated_at=now() WHERE key=$1',[job.key,JSON.stringify(value)]);
+        try{
+          await wahaRequest('/api/sendText',{method:'POST',body:{session:wahaConfig().session,chatId:group.id,text:value.message},timeout:10000});
+          group.sent=true;delete group.error;
+        }catch(err){
+          group.error=String(err.message||err).slice(0,250);
+          if(!err.status||err.status>=500){group.attempts=12;group.uncertain=true;}
+          console.error('WEEKLY ANNOUNCEMENT SEND FAILED',group.id,group.error);
+        }
+        await db.query('UPDATE runtime_status SET value=$2,updated_at=now() WHERE key=$1',[job.key,JSON.stringify(value)]);
+      }
+      value.done=(value.groups||[]).every(g=>g.sent||g.attempts>=12);
+      await db.query('UPDATE runtime_status SET value=$2,updated_at=now() WHERE key=$1',[job.key,JSON.stringify(value)]);
+    }
+  }finally{if(locked)await db.query('SELECT pg_advisory_unlock(71405293)').catch(()=>{});db.release();}
+}
+
+
 const port=Number(process.env.PORT||3000);
 (async()=>{
   await initDb();
@@ -2825,6 +2961,20 @@ const port=Number(process.env.PORT||3000);
     const every=Math.max(60000,Number(process.env.AUTO_GROUP_SYNC_MS||300000));
     setTimeout(()=>syncActiveWahaGroupCaptains({source:'STARTUP_AUTO'}).then(x=>console.log('AUTO GROUP CAPTAINS',x)).catch(e=>console.error('AUTO GROUP CAPTAINS ERROR',e.message)),8000).unref();
     setInterval(()=>syncActiveWahaGroupCaptains({source:'PERIODIC_AUTO'}).then(x=>console.log('AUTO GROUP CAPTAINS',x)).catch(e=>console.error('AUTO GROUP CAPTAINS ERROR',e.message)),every).unref();
+  }
+  if(SITE_MODE!=='captain'){
+    let weeklyTickRunning=false;
+    const tick=async()=>{
+      if(weeklyTickRunning)return;
+      weeklyTickRunning=true;
+      try{
+        await runWeeklyMembershipJobs().catch(e=>console.error('WEEKLY MEMBERSHIP JOB ERROR',e.message));
+        await runScheduledWeeklyClose().catch(e=>console.error('WEEKLY CLOSE ERROR',e.message));
+        await deliverWeeklyAnnouncements().catch(e=>console.error('WEEKLY ANNOUNCEMENT ERROR',e.message));
+      }finally{weeklyTickRunning=false;}
+    };
+    setTimeout(tick,1500).unref();
+    setInterval(tick,60000).unref();
   }
 })().catch(e=>{console.error(e);process.exit(1);});
 
