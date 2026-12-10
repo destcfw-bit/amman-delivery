@@ -2884,7 +2884,7 @@ async function queueWeeklyAnnouncement(db,key,weekId){
   const groups=(await db.query('SELECT group_id FROM groups WHERE active=true ORDER BY id')).rows.map(x=>x.group_id);
   const rows=(await db.query('SELECT captain_name,production,consumption,id FROM weekly_settlements WHERE week_id=$1',[weekId])).rows;
   const rank=field=>rows.filter(x=>Number(x[field])>0).sort((a,b)=>Number(b[field])-Number(a[field])||Number(a.id)-Number(b.id)).slice(0,3).map((x,i)=>['🥇','🥈','🥉'][i]+' '+announcementCaptainName(x.captain_name)).join('\n')||'لا توجد حركة محتسبة';
-  const captainUrl=String(process.env.AMMAN_CAPTAIN_URL||process.env.PUBLIC_SITE_URL?.replace(/\/$/,'')+'/captain').trim();
+  const captainUrl=String(process.env.AMMAN_CAPTAIN_URL||(process.env.PUBLIC_SITE_URL?process.env.PUBLIC_SITE_URL.replace(/\/$/,'')+'/captain':'https://amman-delivery.dropcodejo.com/captain')).trim();
   if(!/^https?:\/\//.test(captainUrl))throw new Error('CAPTAIN_URL_NOT_CONFIGURED');
   const message=['📢 *AMMAN DELIVERY | تم إغلاق الجرد الأسبوعي*','تم إغلاق الأسبوع وبدء أسبوع جديد.','','🏆 *أفضل 3 منتجين*',rank('production'),'','🔥 *أفضل 3 مستهلكين*',rank('consumption'),'','🔗 *رابط الكباتن:*',captainUrl,'','طريقة الدخول:','• أدخل رقم هاتفك المسجل في النظام.','• أدخل كلمة السر الخاصة بك.','• أول دخول: اطلب كلمة المرور الأولية من الإدارة، ثم غيّرها وأكمل بيانات حسابك وطريقة التحويل.','• يمكنك مراجعة رصيدك وكشف حسابك وتسويتك من داخل الموقع.','','شكرًا لجميع الكباتن، يعطيكم العافية 🤍'].join('\n');
   const value={done:false,week_id:weekId,message,groups:groups.map(id=>({id,sent:false,attempts:0})),created_at:new Date().toISOString()};
