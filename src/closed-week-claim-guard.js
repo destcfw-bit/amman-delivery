@@ -4,9 +4,9 @@ const { wahaRequest, wahaConfig } = require('./waha');
 const { normalizePhone } = require('./utils');
 
 async function hasUnsettledClosedDebt(client, phone) {
-  // Friday settlement grace: Amman local midnight until 20:00; enforce otherwise.
+  // Settlement grace starts Thursday and ends Friday at 20:00 Amman time.
   const localParts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Amman',weekday:'short',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
-  if(localParts.weekday==='Fri'&&Number(localParts.hour)<20) return false;
+  if(localParts.weekday==='Thu'||(localParts.weekday==='Fri'&&Number(localParts.hour)<20)) return false;
   const p = normalizePhone(phone);
   if (!/^\d{10,15}$/.test(p)) return false;
   const result = await client.query(`
