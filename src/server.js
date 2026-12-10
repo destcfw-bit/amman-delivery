@@ -1515,7 +1515,7 @@ app.post('/api/admin/weekly/floor',auth,async(req,res)=>{
   await ensureCaptainExemptions();
   const c=await pool.connect();
   try{
-    await c.query('BEGIN'); const w=await getOpenWeek(c);
+    await c.query('BEGIN'); const w=(await c.query("SELECT * FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR UPDATE")).rows[0];if(!w)throw new Error('NO_OPEN_WEEK');
     if(w.floor_applied_at){await c.query('ROLLBACK');return res.status(409).json({ok:false,error:'FLOOR_ALREADY_APPLIED'});}
     const amount=Number(req.body?.amount??0.50);
     if(!Number.isFinite(amount)||amount<=0){await c.query('ROLLBACK');return res.status(400).json({ok:false,error:'INVALID_FLOOR'});}
@@ -1535,7 +1535,7 @@ app.post('/api/admin/weekly/floor/complete',auth,async(req,res)=>{
   const c=await pool.connect();
   try{
     await c.query('BEGIN');
-    const w=await getOpenWeek(c);
+    const w=(await c.query("SELECT * FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR UPDATE")).rows[0];if(!w)throw new Error('NO_OPEN_WEEK');
     const amount=w.floor_applied_at?Number(w.floor_amount||0.50):0.50;
     if(!Number.isFinite(amount)||amount<=0){await c.query('ROLLBACK');return res.status(400).json({ok:false,error:'INVALID_FLOOR'});}
     const eligible=await c.query(`SELECT COUNT(*)::int n FROM captains cp WHERE cp.active=true AND ${weeklyFloorActivity} AND NOT EXISTS (SELECT 1 FROM captain_charge_exemptions ex WHERE ex.captain_phone=cp.phone AND ex.floor_exempt=true)`,[w.id]);
@@ -2854,6 +2854,7 @@ async function runWeeklyMembershipJobs(){
           SELECT $1,cp.phone,'floor',$2,'أرضية الخميس 12 ظهرًا'
           FROM captains cp WHERE cp.active=true AND ${weeklyFloorActivity}
           AND NOT EXISTS(SELECT 1 FROM captain_charge_exemptions ex WHERE ex.captain_phone=cp.phone AND ex.floor_exempt=true)
+          AND NOT EXISTS(SELECT 1 FROM weekly_charges wc WHERE wc.week_id=$1 AND wc.captain_phone=cp.phone AND wc.charge_type='floor')
           ON CONFLICT(week_id,captain_phone,charge_type) DO NOTHING RETURNING captain_phone`,[weekId,amount]);
         added=ins.rowCount;
         await lock.query('UPDATE accounting_weeks SET floor_amount=$2,floor_applied_at=COALESCE(floor_applied_at,now()) WHERE id=$1',[weekId,amount]);
