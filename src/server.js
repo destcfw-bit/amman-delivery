@@ -1511,11 +1511,31 @@ app.post('/api/admin/weekly/floor/refund-inactive',auth,async(req,res)=>{
   finally{c.release()}
 });
 
+// Shift Thursday noon to the start of the ISO week in Amman local time.
+async function lockWeekForManualFloor(client){
+  const result=await client.query(`
+    SELECT w.*, w.starts_at <= (
+      (date_trunc('week', (now() AT TIME ZONE 'Asia/Amman') - interval '3 days 12 hours')
+        + interval '3 days 12 hours') AT TIME ZONE 'Asia/Amman'
+    ) AS floor_due
+    FROM accounting_weeks w WHERE w.status='open'
+    ORDER BY w.id DESC LIMIT 1 FOR UPDATE OF w`);
+  return result.rows[0];
+}
+
 app.post('/api/admin/weekly/floor',auth,async(req,res)=>{
   await ensureCaptainExemptions();
   const c=await pool.connect();
   try{
-    await c.query('BEGIN'); const w=(await c.query("SELECT * FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR UPDATE")).rows[0];if(!w)throw new Error('NO_OPEN_WEEK');
+    await c.query('BEGIN'); const w=await lockWeekForManualFloor(c);
+    if(!w || String(req.body?.expected_week_id)!==String(w.id)){
+      await c.query('ROLLBACK');
+      return res.status(409).json({ok:false,error:'WEEK_CHANGED',message:'حدّث الصفحة وتأكد من رقم الأسبوع قبل خصم الأرضية.'});
+    }
+    if(!w.floor_due){
+      await c.query('ROLLBACK');
+      return res.status(409).json({ok:false,error:'FLOOR_NOT_DUE',message:'موعد أرضية الأسبوع المفتوح الخميس الساعة 12 ظهرًا بتوقيت عمّان. راجع الأسبوع المسكّر من الأرشيف.'});
+    }
     if(w.floor_applied_at){await c.query('ROLLBACK');return res.status(409).json({ok:false,error:'FLOOR_ALREADY_APPLIED'});}
     const amount=Number(req.body?.amount??0.50);
     if(!Number.isFinite(amount)||amount<=0){await c.query('ROLLBACK');return res.status(400).json({ok:false,error:'INVALID_FLOOR'});}
@@ -1535,7 +1555,15 @@ app.post('/api/admin/weekly/floor/complete',auth,async(req,res)=>{
   const c=await pool.connect();
   try{
     await c.query('BEGIN');
-    const w=(await c.query("SELECT * FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR UPDATE")).rows[0];if(!w)throw new Error('NO_OPEN_WEEK');
+    const w=await lockWeekForManualFloor(c);
+    if(!w || String(req.body?.expected_week_id)!==String(w.id)){
+      await c.query('ROLLBACK');
+      return res.status(409).json({ok:false,error:'WEEK_CHANGED',message:'حدّث الصفحة وتأكد من رقم الأسبوع قبل خصم الأرضية.'});
+    }
+    if(!w.floor_due){
+      await c.query('ROLLBACK');
+      return res.status(409).json({ok:false,error:'FLOOR_NOT_DUE',message:'موعد أرضية الأسبوع المفتوح الخميس الساعة 12 ظهرًا بتوقيت عمّان. راجع الأسبوع المسكّر من الأرشيف.'});
+    }
     const amount=w.floor_applied_at?Number(w.floor_amount||0.50):0.50;
     if(!Number.isFinite(amount)||amount<=0){await c.query('ROLLBACK');return res.status(400).json({ok:false,error:'INVALID_FLOOR'});}
     const eligible=await c.query(`SELECT COUNT(*)::int n FROM captains cp WHERE cp.active=true AND ${weeklyFloorActivity} AND NOT EXISTS (SELECT 1 FROM captain_charge_exemptions ex WHERE ex.captain_phone=cp.phone AND ex.floor_exempt=true)`,[w.id]);
