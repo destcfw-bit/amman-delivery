@@ -3025,8 +3025,9 @@ async function runScheduledNegativeRemoval(){
     const freshWeek=await getOpenWeek();
     const fresh=Number(freshWeek.id)===Number(job.week_id)?(await weeklyRows(freshWeek.id)).find(x=>x.phone===item.phone):null;
     if(!eligible(fresh)||await exempt(item.phone)){await finish('no_longer_eligible');return;}
-    // Respect the provider's response and a short cooldown between POSTs.
-    if(Date.now()-Number(job.last_post_at||0)<3000)return;
+    // Use Location's configurable delay between removal requests.
+    const delayMs=Math.max(7000,Math.min(20000,Number(process.env.WHATSAPP_GROUP_REMOVE_DELAY_MS||9000)));
+    if(Date.now()-Number(job.last_post_at||0)<delayMs)return;
     g.status='in_flight';g.participant=participant;job.last_post_at=Date.now();await save();
     try{
       await wahaRequest(groupPath(g.id)+'/participants/remove',{method:'POST',body:{participants:[participant]},timeout:22000});
@@ -3038,7 +3039,20 @@ async function runScheduledNegativeRemoval(){
     }
     // Archive only when the provider's subsequent group read verifies removal.
     // The next scheduler tick performs this read (also safe after a restart).
-    g.request_accepted=true;await save();
+    g.request_accepted=true;job.last_post_at=Date.now();await save();
+    // Location uses the same sequential provider request and archive path.
+    // Confirm immediately rather than waiting for the next scheduler tick.
+    try{
+      const updated=await wahaRequest(groupPath(g.id),{timeout:20000});
+      const list=updated?.participants;
+      if(Array.isArray(list)&&list.length&&list.every(m=>dcParticipantId(m))&&!list.some(m=>dcParticipantId(m)===participant||dcParticipantPhone(m)===item.phone)){
+        await pool.query('INSERT INTO negative_group_removals(captain_phone,group_id,group_name) SELECT $1,$2,$3 WHERE NOT EXISTS (SELECT 1 FROM negative_group_removals WHERE captain_phone=$1 AND group_id=$2 AND restored_at IS NULL)',[item.phone,g.id,g.name||updated.subject||'']);
+        await finish('removed');
+      }
+    }catch(e){
+      if([401,403,429].includes(Number(e.status))){job.halted='HTTP_'+e.status;await save();}
+      else console.warn('AUTO NEGATIVE REMOVAL VERIFY',e.message);
+    }
   }finally{if(locked)await db.query('SELECT pg_advisory_unlock(71405295)').catch(()=>{});db.release();}
 }
 
