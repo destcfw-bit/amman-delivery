@@ -2010,7 +2010,7 @@ async function ensureNegativeGroupRemovalTable(){
 }
 
 function dcParticipantPhone(p={}){
-  for(const raw of [p.phoneNumber,p.pn,p.phone,p.id,p.jid]){
+  for(const raw of [p.phoneNumber,p.phoneJid,p.pn,p.phone,p.id,p.jid]){
     const s=String(raw||'').trim();
     if(!s||s.endsWith('@lid'))continue;
     const ph=normalizePhone(s);
@@ -2990,6 +2990,9 @@ async function runScheduledNegativeRemoval(){
       g.status=status;if(error)g.error=String(error).slice(0,260);
       await save();
       await audit('SCHEDULED_NEGATIVE_GROUP_REMOVAL',{week_id:week.id,phone:item.phone,group_id:g.id,status,error:g.error});
+      if(item.groups.some(p=>p.status==='removed')&&item.groups.every(p=>['removed','not_in_group'].includes(p.status))&&groups.every(a=>item.groups.some(p=>p.id===a.group_id))){
+        await pool.query("UPDATE captains SET active=false,status_reason='تمت إزالته تلقائياً بسبب رصيد سالب مرحّل',status_checked_at=now(),updated_at=now() WHERE phone=$1",[item.phone]);
+      }
     };
     if(!activeGroups.has(g.id)){await finish('group_inactive');return;}
     if(g.status==='pending'&&(!eligible(byPhone.get(item.phone))||await exempt(item.phone))){
@@ -2999,16 +3002,19 @@ async function runScheduledNegativeRemoval(){
     let meta;
     try{meta=await wahaRequest(groupPath(g.id),{timeout:20000});}
     catch(e){if([401,403,429].includes(Number(e.status))){job.halted='HTTP_'+e.status;await save();}else{g.read_attempts=(g.read_attempts||0)+1;if(g.read_attempts>=3)await finish(g.status==='in_flight'?'uncertain':'failed',e.message);else await save();}return;}
-    if(!Array.isArray(meta?.participants)){await finish(g.status==='in_flight'?'uncertain':'failed','PARTICIPANTS_UNAVAILABLE');return;}
+    if(!Array.isArray(meta?.participants)||!meta.participants.length){await finish(g.status==='in_flight'?'uncertain':'failed','PARTICIPANTS_UNAVAILABLE');return;}
     const members=meta.participants;
     const matches=members.filter(m=>dcParticipantPhone(m)===item.phone);
     const member=matches.length===1?matches[0]:null;
     if(g.status==='in_flight'){
       // A restart or timeout after POST is ambiguous. Never send a second removal blindly.
-      if(matches.length===0&&members.every(m=>dcParticipantPhone(m))){
+      if(matches.length===0&&g.participant&&members.every(m=>dcParticipantId(m))&&!members.some(m=>dcParticipantId(m)===g.participant)&&(g.request_accepted||members.every(m=>dcParticipantPhone(m)))){
         await pool.query('INSERT INTO negative_group_removals(captain_phone,group_id,group_name) SELECT $1,$2,$3 WHERE NOT EXISTS (SELECT 1 FROM negative_group_removals WHERE captain_phone=$1 AND group_id=$2 AND restored_at IS NULL)',[item.phone,g.id,g.name||meta.subject||'']);
         await finish('removed');
-      }else await finish('uncertain','PREVIOUS_REQUEST_REQUIRES_MANUAL_CHECK');
+      }else{
+        g.verify_attempts=(g.verify_attempts||0)+1;
+        if(g.verify_attempts>=3)await finish('uncertain','PREVIOUS_REQUEST_REQUIRES_MANUAL_CHECK');else await save();
+      }
       return;
     }
     if(matches.length>1){await finish('failed','AMBIGUOUS_MEMBER');return;}
@@ -3021,7 +3027,7 @@ async function runScheduledNegativeRemoval(){
     const freshWeek=await getOpenWeek();
     const fresh=Number(freshWeek.id)===Number(job.week_id)?(await weeklyRows(freshWeek.id)).find(x=>x.phone===item.phone):null;
     if(!eligible(fresh)||await exempt(item.phone)){await finish('no_longer_eligible');return;}
-    g.status='in_flight';await save();
+    g.status='in_flight';g.participant=participant;await save();
     try{
       await wahaRequest(groupPath(g.id)+'/participants/remove',{method:'POST',body:{participants:[participant]},timeout:22000});
     }catch(e){
