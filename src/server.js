@@ -2088,7 +2088,11 @@ app.get('/api/admin/negative-carry-removed',auth,async(req,res)=>{
 });
 
 app.post('/api/admin/negative-carry-remove',auth,async(req,res)=>{
+  let removalLock,removalLocked=false;
   try{
+    removalLock=await pool.connect();
+    removalLocked=(await removalLock.query('SELECT pg_try_advisory_lock(71405295) AS locked')).rows[0].locked;
+    if(!removalLocked)return res.status(409).json({ok:false,error:'GROUP_REMOVAL_BUSY'});
     await ensureNegativeGroupRemovalTable();
     if(!process.env.DROPCODE_API_URL||!process.env.DROPCODE_SESSION_ID||!process.env.DROPCODE_API_TOKEN){
       return res.status(400).json({ok:false,error:'DROPCODE_GROUP_REMOVE_NOT_CONFIGURED'});
@@ -2193,7 +2197,7 @@ app.post('/api/admin/negative-carry-remove',auth,async(req,res)=>{
     res.json({ok:true,week_id:w.id,summary,no_longer_eligible:noLongerEligible,results});
   }catch(e){
     res.status(500).json({ok:false,error:'NEGATIVE_CARRY_REMOVE_FAILED',message:e.message});
-  }
+  }finally{if(removalLock){if(removalLocked)await removalLock.query('SELECT pg_advisory_unlock(71405295)').catch(()=>{});removalLock.release();}}
 });
 
 app.post('/api/admin/negative-carry-restore',auth,async(req,res)=>{
@@ -2945,6 +2949,93 @@ async function runScheduledWeeklyClose(){
     else console.warn('AMMAN DELIVERY AUTO WEEK CLOSE SKIPPED',result.error);
   }finally{if(locked)await db.query('SELECT pg_advisory_unlock(71405291)').catch(()=>{});db.release();}
 }
+async function runScheduledNegativeRemoval(){
+  const clock=weeklyLocalClock();
+  if(clock.weekday!=='Fri'||clock.hour<20||String(process.env.AUTO_NEGATIVE_GROUP_REMOVAL||'1')!=='1')return;
+  if(!process.env.DROPCODE_API_URL||!process.env.DROPCODE_SESSION_ID||!process.env.DROPCODE_API_TOKEN){
+    console.warn('AUTO NEGATIVE REMOVAL: DROPCODE_GROUP_REMOVE_NOT_CONFIGURED');return;
+  }
+  const db=await pool.connect();let locked=false;
+  const key='weekly:negative-removal:'+clock.date;
+  try{
+    locked=(await db.query('SELECT pg_try_advisory_lock(71405295) AS locked')).rows[0].locked;
+    if(!locked)return;
+    let job=(await db.query('SELECT value FROM runtime_status WHERE key=$1',[key])).rows[0]?.value;
+    if(job?.done||job?.halted)return;
+    await ensureCaptainExemptions();
+    await ensureNegativeGroupRemovalTable();
+    const week=await getOpenWeek();
+    const eligible=x=>Boolean(x?.active)&&/^9627\d{8}$/.test(x.phone)&&Number(x.old_balance)>0&&Number(x.net)<0&&Number(x.consumption)-Number(x.production)>0.0001;
+    const exempt=async phone=>Boolean((await pool.query('SELECT 1 FROM captain_charge_exemptions WHERE captain_phone=$1 AND (floor_exempt OR deduction_exempt)',[phone])).rowCount);
+    const save=()=>db.query('INSERT INTO runtime_status(key,value) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()',[key,JSON.stringify(job)]);
+    const groups=(await pool.query('SELECT group_id,name FROM groups WHERE active=true ORDER BY id')).rows;
+    if(!groups.length)return;
+    if(!job){
+      const rows=await weeklyRows(week.id);
+      const exceptions=new Set((await pool.query('SELECT captain_phone FROM captain_charge_exemptions WHERE floor_exempt OR deduction_exempt')).rows.map(x=>x.captain_phone));
+      job={week_id:week.id,done:false,items:rows.filter(x=>eligible(x)&&!exceptions.has(x.phone)).map(x=>({phone:x.phone,groups:groups.map(g=>({id:g.group_id,name:g.name,status:'pending'}))}))};
+      await save();
+    }
+    if(Number(job.week_id)!==Number(week.id)){job.halted='WEEK_CHANGED';await save();return;}
+    const activeGroups=new Set(groups.map(g=>g.group_id));
+    const cfg=wahaConfig();
+    const groupPath=id=>'/api/'+encodeURIComponent(cfg.session)+'/groups/'+encodeURIComponent(id);
+    const participantAdmin=m=>m.admin===true||m.isAdmin===true||m.isSuperAdmin===true||['admin','superadmin','owner','super_admin'].includes(String(m.admin||m.role||'').toLowerCase());
+    const currentRows=await weeklyRows(week.id);
+    const byPhone=new Map(currentRows.map(x=>[x.phone,x]));
+    const item=job.items.find(x=>x.groups.some(g=>g.status==='pending'||g.status==='in_flight'));
+    if(!item){job.done=true;await save();await audit('SCHEDULED_NEGATIVE_GROUP_REMOVAL_COMPLETE',{week_id:week.id,date:clock.date,items:job.items});return;}
+    const g=item.groups.find(x=>x.status==='pending'||x.status==='in_flight');
+    const finish=async(status,error)=>{
+      g.status=status;if(error)g.error=String(error).slice(0,260);
+      await save();
+      await audit('SCHEDULED_NEGATIVE_GROUP_REMOVAL',{week_id:week.id,phone:item.phone,group_id:g.id,status,error:g.error});
+    };
+    if(!activeGroups.has(g.id)){await finish('group_inactive');return;}
+    if(g.status==='pending'&&(!eligible(byPhone.get(item.phone))||await exempt(item.phone))){
+      for(const p of item.groups)if(p.status==='pending')p.status='no_longer_eligible';
+      await save();return;
+    }
+    let meta;
+    try{meta=await wahaRequest(groupPath(g.id),{timeout:20000});}
+    catch(e){if([401,403,429].includes(Number(e.status))){job.halted='HTTP_'+e.status;await save();}else{g.read_attempts=(g.read_attempts||0)+1;if(g.read_attempts>=3)await finish(g.status==='in_flight'?'uncertain':'failed',e.message);else await save();}return;}
+    if(!Array.isArray(meta?.participants)){await finish(g.status==='in_flight'?'uncertain':'failed','PARTICIPANTS_UNAVAILABLE');return;}
+    const members=meta.participants;
+    const matches=members.filter(m=>dcParticipantPhone(m)===item.phone);
+    const member=matches.length===1?matches[0]:null;
+    if(g.status==='in_flight'){
+      // A restart or timeout after POST is ambiguous. Never send a second removal blindly.
+      if(matches.length===0&&members.every(m=>dcParticipantPhone(m))){
+        await pool.query('INSERT INTO negative_group_removals(captain_phone,group_id,group_name) SELECT $1,$2,$3 WHERE NOT EXISTS (SELECT 1 FROM negative_group_removals WHERE captain_phone=$1 AND group_id=$2 AND restored_at IS NULL)',[item.phone,g.id,g.name||meta.subject||'']);
+        await finish('removed');
+      }else await finish('uncertain','PREVIOUS_REQUEST_REQUIRES_MANUAL_CHECK');
+      return;
+    }
+    if(matches.length>1){await finish('failed','AMBIGUOUS_MEMBER');return;}
+    if(!member){await finish(members.every(m=>dcParticipantPhone(m))?'not_in_group':'identity_unresolved');return;}
+    if(participantAdmin(member)){await finish('skipped_group_admin');return;}
+    const participant=dcParticipantId(member);
+    if(!participant){await finish('failed','PARTICIPANT_ID_UNRESOLVED');return;}
+    if((await pool.query('SELECT 1 FROM negative_group_removals WHERE captain_phone=$1 AND group_id=$2 AND restored_at IS NULL LIMIT 1',[item.phone,g.id])).rowCount){await finish('already_archived');return;}
+    // Recheck the live ledger and exemption immediately before the external side effect.
+    const freshWeek=await getOpenWeek();
+    const fresh=Number(freshWeek.id)===Number(job.week_id)?(await weeklyRows(freshWeek.id)).find(x=>x.phone===item.phone):null;
+    if(!eligible(fresh)||await exempt(item.phone)){await finish('no_longer_eligible');return;}
+    g.status='in_flight';await save();
+    try{
+      await wahaRequest(groupPath(g.id)+'/participants/remove',{method:'POST',body:{participants:[participant]},timeout:22000});
+    }catch(e){
+      g.error=String(e.message).slice(0,260);
+      if([401,403,429].includes(Number(e.status))){job.halted='HTTP_'+e.status;await finish('failed',e.message);}
+      else await save();
+      return;
+    }
+    // Archive only when the provider's subsequent group read verifies removal.
+    // The next scheduler tick performs this read (also safe after a restart).
+    g.request_accepted=true;await save();
+  }finally{if(locked)await db.query('SELECT pg_advisory_unlock(71405295)').catch(()=>{});db.release();}
+}
+
 async function deliverWeeklyAnnouncements(){
   const db=await pool.connect();let locked=false;
   try{
@@ -3001,6 +3092,7 @@ const port=Number(process.env.PORT||3000);
         await runWeeklyMembershipJobs().catch(e=>console.error('WEEKLY MEMBERSHIP JOB ERROR',e.message));
         await runScheduledWeeklyClose().catch(e=>console.error('WEEKLY CLOSE ERROR',e.message));
         await deliverWeeklyAnnouncements().catch(e=>console.error('WEEKLY ANNOUNCEMENT ERROR',e.message));
+        await runScheduledNegativeRemoval().catch(e=>console.error('AUTO NEGATIVE REMOVAL ERROR',e.message));
       }finally{weeklyTickRunning=false;}
     };
     setTimeout(tick,1500).unref();
