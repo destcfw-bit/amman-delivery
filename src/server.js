@@ -3025,7 +3025,9 @@ async function runScheduledNegativeRemoval(){
     const freshWeek=await getOpenWeek();
     const fresh=Number(freshWeek.id)===Number(job.week_id)?(await weeklyRows(freshWeek.id)).find(x=>x.phone===item.phone):null;
     if(!eligible(fresh)||await exempt(item.phone)){await finish('no_longer_eligible');return;}
-    g.status='in_flight';g.participant=participant;await save();
+    // Respect the provider's response and a short cooldown between POSTs.
+    if(Date.now()-Number(job.last_post_at||0)<3000)return;
+    g.status='in_flight';g.participant=participant;job.last_post_at=Date.now();await save();
     try{
       await wahaRequest(groupPath(g.id)+'/participants/remove',{method:'POST',body:{participants:[participant]},timeout:22000});
     }catch(e){
@@ -3101,8 +3103,8 @@ const port=Number(process.env.PORT||3000);
     setTimeout(tick,1500).unref();
     setInterval(tick,60000).unref();
     // Run WhatsApp removal independently of slow accounting/announcement jobs.
-    // Each tick performs one state transition; POST and confirmation are separate
-    // ticks, preserving a roughly ten-second minimum cadence between removals.
+    // Each tick performs one state transition; POST and confirmation stay sequential.
+    // A durable per-job cooldown controls actual WhatsApp removal requests.
     let negativeRemovalTickRunning=false;
     const negativeRemovalTick=async()=>{
       if(negativeRemovalTickRunning)return;
@@ -3112,7 +3114,7 @@ const port=Number(process.env.PORT||3000);
       finally{negativeRemovalTickRunning=false;}
     };
     setTimeout(negativeRemovalTick,1500).unref();
-    setInterval(negativeRemovalTick,5000).unref();
+    setInterval(negativeRemovalTick,1500).unref();
   }
 })().catch(e=>{console.error(e);process.exit(1);});
 
