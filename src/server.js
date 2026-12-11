@@ -2981,8 +2981,6 @@ async function runScheduledNegativeRemoval(){
     const cfg=wahaConfig();
     const groupPath=id=>'/api/'+encodeURIComponent(cfg.session)+'/groups/'+encodeURIComponent(id);
     const participantAdmin=m=>m.admin===true||m.isAdmin===true||m.isSuperAdmin===true||['admin','superadmin','owner','super_admin'].includes(String(m.admin||m.role||'').toLowerCase());
-    const currentRows=await weeklyRows(week.id);
-    const byPhone=new Map(currentRows.map(x=>[x.phone,x]));
     const item=job.items.find(x=>x.groups.some(g=>g.status==='pending'||g.status==='in_flight'));
     if(!item){job.done=true;await save();await audit('SCHEDULED_NEGATIVE_GROUP_REMOVAL_COMPLETE',{week_id:week.id,date:clock.date,items:job.items});return;}
     const g=item.groups.find(x=>x.status==='pending'||x.status==='in_flight');
@@ -2995,7 +2993,7 @@ async function runScheduledNegativeRemoval(){
       }
     };
     if(!activeGroups.has(g.id)){await finish('group_inactive');return;}
-    if(g.status==='pending'&&(!eligible(byPhone.get(item.phone))||await exempt(item.phone))){
+    if(g.status==='pending'&&(!eligible((await weeklyRows(week.id)).find(x=>x.phone===item.phone))||await exempt(item.phone))){
       for(const p of item.groups)if(p.status==='pending')p.status='no_longer_eligible';
       await save();return;
     }
@@ -3098,11 +3096,23 @@ const port=Number(process.env.PORT||3000);
         await runWeeklyMembershipJobs().catch(e=>console.error('WEEKLY MEMBERSHIP JOB ERROR',e.message));
         await runScheduledWeeklyClose().catch(e=>console.error('WEEKLY CLOSE ERROR',e.message));
         await deliverWeeklyAnnouncements().catch(e=>console.error('WEEKLY ANNOUNCEMENT ERROR',e.message));
-        await runScheduledNegativeRemoval().catch(e=>console.error('AUTO NEGATIVE REMOVAL ERROR',e.message));
       }finally{weeklyTickRunning=false;}
     };
     setTimeout(tick,1500).unref();
     setInterval(tick,60000).unref();
+    // Run WhatsApp removal independently of slow accounting/announcement jobs.
+    // Each tick performs one state transition; POST and confirmation are separate
+    // ticks, preserving a roughly ten-second minimum cadence between removals.
+    let negativeRemovalTickRunning=false;
+    const negativeRemovalTick=async()=>{
+      if(negativeRemovalTickRunning)return;
+      negativeRemovalTickRunning=true;
+      try{await runScheduledNegativeRemoval();}
+      catch(e){console.error('AUTO NEGATIVE REMOVAL ERROR',e.message);}
+      finally{negativeRemovalTickRunning=false;}
+    };
+    setTimeout(negativeRemovalTick,1500).unref();
+    setInterval(negativeRemovalTick,5000).unref();
   }
 })().catch(e=>{console.error(e);process.exit(1);});
 
