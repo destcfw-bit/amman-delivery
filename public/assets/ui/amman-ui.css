@@ -671,3 +671,19 @@ body.captain-app-ready .amman-footer,body.amman-admin .ux-app~.amman-footer{disp
 td .order-text{margin:0;min-width:200px;max-width:340px;white-space:normal;overflow-wrap:normal;line-height:1.7}
 body.amman-index .stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 @media(max-width:760px){.stats>.stat:last-child:nth-child(odd){grid-column:1/-1}}
+
+
+/* Keep the payment destination copy action visible on both captain payment views. */
+body.amman-captain .settlement .settlement-wallet-copy{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:52px;margin:8px 8px 8px 0;padding:12px 22px;
+ border:1px solid #b90c2b;border-radius:12px;
+ background:linear-gradient(135deg,#ed2347,#bf1232);color:#fff;
+ font:inherit;font-size:16px;font-weight:900;line-height:1.5;
+ box-shadow:0 5px 14px rgba(191,18,50,.24);cursor:pointer;
+}
+body.amman-captain .settlement .settlement-wallet-copy:hover{background:#b90c2b;color:#fff}
+body.amman-captain .settlement .settlement-wallet-copy:focus-visible{outline:3px solid var(--text,#202124);outline-offset:3px}
+@media(max-width:600px){
+ body.amman-captain .settlement .settlement-wallet-copy{display:flex;width:100%;margin:12px 0 4px;min-height:54px}
+}
