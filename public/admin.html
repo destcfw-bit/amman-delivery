@@ -2,218 +2,80 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0c10">
+<meta name="theme-color" content="#050506"><meta name="color-scheme" content="dark">
 <title>AMMAN DELIVERY — الإدارة</title>
-<link rel="icon" type="image/x-icon" href="/assets/amman-logo.jpeg">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/amman-logo.jpeg">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/amman-logo.jpeg">
+<link rel="icon" href="/assets/amman-logo.jpeg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/amman-logo.jpeg">
 <link rel="manifest" href="/admin.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AMMAN ADMIN">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AMMAN ADMIN">
+<link rel="preload" href="/assets/fonts/cairo-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ui/amman-ui.css?v=1">
+</head>
+<body class="amman-admin" data-intro="admin" data-intro-sub="ADMIN CONTROL CENTER">
 
-
-<style>
-:root{--bg:#07090c;--panel:#10151c;--panel2:#0c1117;--line:#222c37;--text:#f6f7f9;--muted:#8e9aa8;--orange:#e13e57;--orange2:#ff7887;--green:#39d98a;--red:#ff6666;--yellow:#f1c84b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% -10%,rgba(239,69,87,.15),transparent 26%),#07090c;color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
-.login{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:min(440px,100%);padding:28px;text-align:center;background:linear-gradient(145deg,#11171e,#090c10);border:1px solid #38242d;border-radius:24px;box-shadow:0 30px 90px #0008}.logo{width:150px;max-width:70%;filter:drop-shadow(0 12px 30px #ef455733)}.login h1{margin:4px 0}.muted{color:var(--muted)}.input,.select{width:100%;height:44px;border:1px solid var(--line);background:#0b1016;color:#fff;border-radius:11px;padding:0 12px;outline:none}.input:focus,.select:focus{border-color:#783442}.btn{border:1px solid #2b3540;background:#131a22;color:#eaf0f5;border-radius:11px;padding:10px 13px;font-weight:800}.btn:hover{border-color:#783442}.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange2));border:0;color:#111}.btn-danger{background:#2a1517;border-color:#5d272a;color:#ffaaaa}.btn-green{background:#10271e;border-color:#1f6042;color:#78e8ad}
-.app{display:none}.top{position:sticky;top:0;z-index:20;height:72px;background:#080b0edb;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px}.brand{display:flex;align-items:center;gap:10px;font-weight:950}.brand img{width:50px;height:50px;object-fit:contain}.brand b{color:var(--orange)}.top-actions{margin-right:auto;display:flex;gap:8px}
-.wrap{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 72px)}.side{border-left:1px solid var(--line);padding:16px 12px;background:#080b0e}.nav{display:flex;flex-direction:column;gap:7px;position:sticky;top:88px}.nav button{display:flex;gap:9px;align-items:center;border:1px solid transparent;background:transparent;color:#b9c2cd;padding:11px 12px;border-radius:11px;text-align:right}.nav button.active{background:linear-gradient(135deg,var(--orange),#e13e57);color:#111;font-weight:950}.nav button:hover:not(.active){background:#111821;border-color:#202a35}
-.main{padding:20px;min-width:0}.hero{padding:22px;border:1px solid #33251c;border-radius:20px;background:linear-gradient(115deg,#111820,#0c1015);display:flex;justify-content:space-between;gap:15px;align-items:center;margin-bottom:14px}.hero h1{margin:0 0 6px;font-size:27px}.hero h1 span{color:var(--orange)}.hero .week{font-size:12px;color:#aab5c0}.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
-.section{display:none}.section.active{display:block}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}.stat{background:linear-gradient(145deg,#111820,#0d1218);border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{font-size:11px;color:var(--muted)}.stat b{display:block;font-size:25px;margin-top:6px}.stat .small{font-size:10px;margin-top:5px;color:#768392}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.panel{background:linear-gradient(145deg,#10161d,#0d1218);border:1px solid var(--line);border-radius:17px;overflow:hidden}.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border-bottom:1px solid var(--line)}.ph h3{margin:0;font-size:15px}.ph small{display:block;color:var(--muted);margin-top:3px}.pb{padding:14px 15px}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters .input,.filters .select{width:auto;min-width:160px}
-.table{overflow:auto}table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:10px 9px;border-bottom:1px solid #1c2630;font-size:12px;white-space:nowrap}th{color:#82909e;background:#0c1117;position:sticky;top:0}tr:hover td{background:#ffffff03}.badge{display:inline-block;border-radius:999px;padding:5px 8px;font-size:10px;font-weight:900}.ok{background:#123023;color:#73e9ad;border:1px solid #245d42}.off{background:#2b1718;color:#ff9d9d;border:1px solid #603034}.wait{background:#2e2814;color:#f4d96c;border:1px solid #675823}.info{background:#142534;color:#bec8d8;border:1px solid #626a7b}.money.plus{color:#73e9ad}.money.minus{color:#ff9696}.money.floor{color:#f4d96c}.empty{text-align:center;color:var(--muted);padding:28px}
-.card{border:1px solid #202a35;background:#0c1117;border-radius:13px;padding:13px}.card h4{margin:0 0 7px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #1b242e}.row:last-child{border:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.form-grid .wide{grid-column:1/-1}
-.callout{border:1px solid #59391f;background:#21170f;border-radius:13px;padding:12px;color:#ffd0a7;font-size:12px;line-height:1.8}.dangerbox{border-color:#5d2929;background:#211113;color:#ffb1b1}.modal{display:none;position:fixed;inset:0;background:#000b;backdrop-filter:blur(6px);z-index:100;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-card{width:min(1050px,100%);max-height:88vh;overflow:auto;background:#0d1218;border:1px solid #2b3540;border-radius:18px}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:15px;border-bottom:1px solid var(--line)}.modal-body{padding:15px}.close{width:38px;height:38px;border-radius:10px}
-.toast{display:none;position:fixed;left:18px;bottom:18px;z-index:300;background:#151c24;border:1px solid #2b3743;border-radius:12px;padding:12px 14px;box-shadow:0 18px 50px #0008;max-width:420px}.spinner{display:inline-block;width:14px;height:14px;border:2px solid #555;border-top-color:var(--orange);border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
-@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.grid3{grid-template-columns:1fr 1fr}}
-@media(max-width:800px){.wrap{display:block}.side{display:none}.main{padding:12px}.top{padding:0 12px}.brand span{display:none}.hero{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}.filters .input,.filters .select{width:100%}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
-
-/* V3.3.3 — Add Captain mobile modal sizing fix */
-.add-captain-form{align-items:stretch}
-.add-captain-form .input,.add-captain-form .select{min-width:0;width:100%}
-.add-captain-form .addcap-save{min-height:50px;font-size:15px;font-weight:950;display:flex;align-items:center;justify-content:center;white-space:nowrap;color:#111!important}
-@media(max-width:600px){
-  .modal{padding:8px!important;align-items:center!important}
-  .modal-card{width:calc(100vw - 16px)!important;max-height:86dvh!important;border-radius:18px!important;border-bottom:1px solid #2b3540!important;overflow:hidden!important}
-  .modal-head{padding:11px 12px!important;min-height:52px!important}
-  .modal-head b{font-size:16px!important}
-  .modal-body{padding:10px 10px max(12px,env(safe-area-inset-bottom))!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;max-height:calc(86dvh - 52px)!important}
-  .add-captain-form{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
-  .add-captain-form .input,.add-captain-form .select{height:46px!important;min-height:46px!important;font-size:16px!important;padding:0 11px!important}
-  .add-captain-form .callout{font-size:11px!important;line-height:1.6!important;padding:9px 10px!important;margin:0!important}
-  .add-captain-form .wide{grid-column:1!important}
-  .add-captain-form .addcap-save{position:sticky!important;bottom:0!important;z-index:5!important;width:100%!important;min-height:52px!important;padding:12px!important;font-size:16px!important;border-radius:12px!important;box-shadow:0 -8px 24px rgba(7,9,12,.45)!important;margin-top:1px!important}
-}
-@media(max-width:380px){
-  .modal{padding:5px!important}
-  .modal-card{width:calc(100vw - 10px)!important;max-height:89dvh!important}
-  .modal-body{max-height:calc(89dvh - 50px)!important;padding:8px 8px max(10px,env(safe-area-inset-bottom))!important}
-  .add-captain-form{gap:7px!important}
-  .add-captain-form .input,.add-captain-form .select{height:43px!important;min-height:43px!important}
-  .add-captain-form .addcap-save{min-height:49px!important;font-size:15px!important}
-}
-
-
-/* V3.4.8 — Captain registration review cards */
-.reg-docs{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.reg-doc{width:74px}.reg-doc img{width:74px;height:56px;object-fit:cover;border-radius:9px;border:1px solid #33404c;background:#080d12;display:block;cursor:pointer}.reg-doc button{width:100%;font-size:9px;padding:6px 4px;margin-top:4px}.reg-edit-note{font-size:10px;color:#e8a6b5;margin-top:4px}.reg-actions{display:flex;gap:6px;flex-wrap:wrap}.reg-actions .btn{padding:8px 10px}.reg-form-docs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.reg-form-docs .card{text-align:center}.reg-form-docs img{width:100%;height:150px;object-fit:contain;background:#080c11;border-radius:10px;border:1px solid #26323d;margin-top:8px;cursor:pointer}
-@media(max-width:700px){.reg-form-docs{grid-template-columns:1fr}.reg-form-docs img{height:210px}.reg-doc{width:64px}.reg-doc img{width:64px;height:50px}}
-
-.wide{min-width:0}
-</style>
-<style>.v324fab{position:fixed;left:16px;bottom:18px;z-index:99;background:#e13e57;color:#111;border:0;border-radius:999px;padding:12px 16px;font-weight:900;box-shadow:0 8px 30px #000}.v324box{position:fixed;inset:8%;z-index:120;background:#090909;border:1px solid #66380d;border-radius:18px;padding:18px;overflow:auto;display:none}.v324box input,.v324box textarea,.v324box select{width:100%;box-sizing:border-box;margin:5px 0;padding:10px;background:#111;color:#fff;border:1px solid #333;border-radius:10px}</style>
-<style id="mobile-admin-hotfix-v326">
-/* AMMAN DELIVERY V3.2.6 — Admin mobile-first layout */
-@media(max-width:800px){
-  body{overflow-x:hidden;padding-bottom:84px}
-  .app{padding-bottom:84px}
-  .top{height:58px;padding:0 10px;gap:8px;position:sticky;top:0}
-  .brand img{width:38px;height:38px}.brand span{display:block;font-size:12px;white-space:nowrap}.brand span{max-width:108px;overflow:hidden;text-overflow:ellipsis}
-  .top-actions{gap:5px;margin-right:auto}.top-actions .btn{padding:8px 9px;font-size:11px;border-radius:9px}.top-actions a[href="/"]{display:none}
-  .wrap{display:block;min-height:calc(100vh - 58px)}
-  .side{display:block;position:fixed;left:0;right:0;bottom:0;z-index:250;border:0;border-top:1px solid #2d3540;background:#070a0df2;backdrop-filter:blur(18px);padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -10px 35px #0009}
-  .nav{position:static;display:flex;flex-direction:row;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none;padding-bottom:1px}.nav::-webkit-scrollbar{display:none}
-  .nav button{flex:0 0 108px;min-height:52px;justify-content:center;text-align:center;flex-direction:column;gap:2px;padding:7px 5px;border-radius:12px;font-size:10px;line-height:1.15;white-space:nowrap}
-  .nav button.active{box-shadow:0 6px 18px #ef45572e}
-  .main{padding:10px 10px 18px}
-  .hero{padding:14px;border-radius:16px;gap:10px;margin-bottom:10px}.hero h1{font-size:20px}.hero .week{font-size:10px;line-height:1.55}.hero-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}.hero-actions .btn{width:100%;font-size:11px;padding:9px 7px}
-  .stats{grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stat{padding:11px;border-radius:13px}.stat b{font-size:20px}.stat span{font-size:10px}.stat .small{font-size:9px}
-  .grid2,.grid3{grid-template-columns:1fr;gap:9px}.panel{border-radius:14px}.ph{align-items:flex-start;flex-direction:column;padding:11px 12px;gap:8px}.ph h3{font-size:14px}.ph small{font-size:10px}.pb{padding:11px 12px}
-  .filters{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px}.filters .input,.filters .select,.filters .btn{width:100%;min-width:0;font-size:11px;padding:9px 8px;height:auto}.filters .input,.filters .select{height:40px}.filters > :only-child{grid-column:1/-1}
-  .table{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px;padding:0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-  table{min-width:760px}th,td{font-size:10.5px;padding:9px 8px}th{top:0;z-index:2}
-  th:first-child,td:first-child{position:sticky;right:0;z-index:3;background:#0d1319;box-shadow:-8px 0 16px #0005}th:first-child{z-index:4;background:#0b1016}
-  .row{align-items:flex-start}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}
-  .modal{padding:0;align-items:flex-end}.modal-card{width:100%;max-height:92dvh;border-radius:20px 20px 0 0;border-bottom:0}.modal-head{padding:12px;position:sticky;top:0;background:#0d1218;z-index:3}.modal-body{padding:12px}
-  .callout{font-size:11px;padding:10px}.btn{touch-action:manipulation}.input,.select{font-size:16px}
-  .v324fab{left:10px;bottom:92px;padding:10px 12px;font-size:11px}.v324box{inset:58px 8px 92px;border-radius:16px;padding:12px}.v324box h2{font-size:16px}
-  .toast{left:10px;right:10px;bottom:94px;max-width:none;font-size:11px}
-  .login{padding:14px}.login-card{padding:20px 16px;border-radius:20px}.login .logo{width:125px}.login h1{font-size:25px}.login .input{height:48px}.login .btn{height:48px;font-size:15px}
-}
-@media(max-width:390px){
-  .brand span{display:none}.top-actions .btn{padding:8px 7px}.hero-actions{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav button{flex-basis:96px}
-}
-</style>
-
-<style id="v331-admin-mobile">
-@media(max-width:800px){.top{height:auto!important;min-height:64px!important;padding:8px 10px!important;flex-wrap:wrap!important}.brand{min-width:0!important}.top-actions{width:100%!important;margin:0!important;display:grid!important;grid-template-columns:1fr 1fr 1fr!important}.top-actions .btn{padding:9px 6px!important;font-size:11px!important}.main{width:100%!important;max-width:100vw!important;overflow-x:hidden!important}.hero{padding:16px!important}.hero h1{font-size:23px!important}.hero-actions{display:grid!important;grid-template-columns:1fr!important;width:100%!important}.stats{grid-template-columns:1fr 1fr!important}.stat{min-width:0!important}.ph{align-items:flex-start!important;flex-wrap:wrap!important}.filters{width:100%!important}.filters>*{width:100%!important}.table{max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch}.modal-card{width:100%!important}.v324fab{bottom:76px!important}}
-</style>
-
-<link rel="stylesheet" href="/assets/amman-admin.css?v=644">
-<link rel="stylesheet" href="/assets/amman-admin-v6.css?v=644">
-<link rel="stylesheet" href="/assets/amman-theme.css?v=2"><meta name="color-scheme" content="dark"><link rel="stylesheet" href="/assets/amman-standalone.css?v=2">
-<link rel="stylesheet" href="/assets/amman-motion.css?v=1">
-<link rel="stylesheet" href="/assets/amman-black-white.css?v=4">
-<style id="amman-responsive-repair">
-body.amman-admin #app .hero-actions .amman-export{background:#103b32!important;border:1px solid #29836a!important;color:#fff!important}
-@media(max-width:800px){
-body.amman-admin,body.amman-admin #app{padding-bottom:0!important;overflow-x:clip}
-body.amman-admin #app .top{position:relative!important;inset:auto!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;height:auto!important;min-height:0!important}
-body.amman-admin #app .top .brand{display:flex!important;align-items:center!important;min-width:0!important}
-body.amman-admin #app .top .brand span{display:block!important;max-width:none!important;white-space:normal!important}
-body.amman-admin #app .top-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
-body.amman-admin #app .top-actions .btn{min-width:0!important;white-space:normal!important;min-height:44px!important;padding:8px 4px!important}
-body.amman-admin #app .wrap{display:flex!important;flex-direction:column!important;gap:8px!important;padding:0!important;margin:0!important;min-height:0!important;width:100%!important}
-body.amman-admin #app .side{position:relative!important;inset:auto!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;z-index:1!important;border-radius:0!important;padding:8px!important}
-body.amman-admin #app .side .nav{position:static!important;inset:auto!important;height:auto!important;min-height:0!important;margin:0!important;align-items:stretch!important}
-body.amman-admin #app .main{width:100%!important;padding:12px!important;overflow:visible!important;min-height:0!important}
-body.amman-admin #app .cp-live-strip{position:relative!important;inset:auto!important;z-index:auto!important;transform:none!important;margin:0 0 12px!important;display:flex!important;flex-wrap:wrap!important;gap:6px!important}
-body.amman-admin #app .main>.hero{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;padding:16px!important;margin:0 0 16px!important;min-height:0!important;height:auto!important;border:1px solid #67303e!important;border-radius:16px!important;background:linear-gradient(145deg,#301019,#14090e)!important}
-body.amman-admin #app .main>.hero:before,body.amman-admin #app .main>.hero:after{display:none!important}
-body.amman-admin #app .main>.hero h1{font-size:22px!important;overflow-wrap:anywhere}
-body.amman-admin #app .hero-actions{display:grid!important;grid-template-columns:1fr!important;gap:8px!important}
-body.amman-admin #app .loc-control-intro{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin-bottom:16px!important}
-body.amman-admin #app .loc-control-top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-body.amman-admin #app .loc-control-top-actions .btn{width:100%!important;min-width:0!important;white-space:normal!important}
-body.amman-admin #app .hero-actions .amman-export{grid-column:1/-1}
-body.amman-admin #app .loc-control-columns,body.amman-admin #app .loc-control-cards{grid-template-columns:minmax(0,1fr)!important}
-body.amman-admin #app .loc-control-intro h2{overflow-wrap:anywhere}
-body.amman-admin #app .table{max-width:100%!important;margin-inline:0!important;width:100%!important;overflow-x:auto!important}
-body.amman-admin #app .input,body.amman-admin #app .select{font-size:16px!important}
-}
-@media(max-width:800px){body.amman-admin #app .side .nav{display:flex!important;flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important}body.amman-admin #app .side .nav button{flex:0 0 auto!important;white-space:nowrap!important;padding:10px!important}body.amman-admin #app .top-actions .am-admin-install-btn{white-space:normal!important}body.amman-admin #app .hero-actions{width:100%!important}body.amman-admin #app .hero-actions .btn{width:100%!important}body.amman-admin #app .table{padding:0!important}}</style><style id="amman-all-sections-layout">
-/* One final layout contract for every admin section, independent of legacy skins. */
-body.amman-admin #app,body.amman-admin #app .wrap,body.amman-admin #app .main{min-width:0!important;max-width:100%}
-body.amman-admin #app .section:not(.active){display:none!important}
-body.amman-admin #app .section.active{display:block!important;min-width:0!important;max-width:100%!important}
-body.amman-admin #app :is(.grid2,.grid3,.stats,.form-grid,.panel,.pb,.ph,.card,.row,.filters,.modal-body){min-width:0!important;max-width:100%!important}
-body.amman-admin #app .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
-body.amman-admin #app .grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
-body.amman-admin #app :is(.ph,.row,.filters){flex-wrap:wrap!important;align-items:center}
-body.amman-admin #app :is(.ph,.row,.filters)>*{min-width:0!important;max-width:100%!important}
-body.amman-admin #app :is(.ph h3,.ph small,.row,.callout,.card,.modal-head b){overflow-wrap:anywhere}
-body.amman-admin #app :is(.btn,.loc-inline-link){white-space:normal;line-height:1.5;min-height:40px}
-body.amman-admin #app .table,body.amman-admin .modal-body .table{display:block!important;overflow-x:auto!important;max-width:100%!important;overscroll-behavior-inline:contain}
-body.amman-admin #app .table table,body.amman-admin .modal-body .table table{width:100%;min-width:max-content}
-body.amman-admin #app .table :is(th,td),body.amman-admin .modal-body .table :is(th,td){position:static!important;box-shadow:none!important}
-body.amman-admin #app .cp-live-strip{position:relative!important;inset:auto!important;z-index:auto!important}
-body.amman-admin .modal.show{display:flex!important;align-items:center!important;justify-content:center!important;z-index:10000!important}
-body.amman-admin .modal-card{display:flex!important;flex-direction:column!important;min-width:0!important;max-width:100%!important;max-height:88dvh!important;overflow:hidden!important}
-body.amman-admin .modal-head{flex:0 0 auto!important;gap:10px;min-width:0}
-body.amman-admin .modal-head .close{flex:0 0 40px}
-body.amman-admin .modal-body{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain}
-body.amman-admin .modal-body :is(img,video,canvas,iframe){max-width:100%!important;height:auto}
-body.amman-admin .modal-body :is(input,select,textarea){min-width:0!important;max-width:100%!important}
-@media(max-width:800px){
-body.amman-admin #app :is(.grid2,.grid3,.form-grid){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-body.amman-admin #app .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
-body.amman-admin #app .stat{min-width:0!important;border:1px solid #38232b!important;border-radius:12px!important;overflow-wrap:anywhere}
-body.amman-admin #app .ph{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important}
-body.amman-admin #app .ph>div{width:100%!important}
-body.amman-admin #app .filters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
-body.amman-admin #app .filters :is(input,select,textarea){grid-column:1/-1;width:100%!important;min-height:44px!important;font-size:16px!important}
-body.amman-admin #app .filters :is(button,a){width:100%!important;min-height:44px!important;display:flex;align-items:center;justify-content:center;text-align:center}
-body.amman-admin #app .filters>:only-child{grid-column:1/-1}
-body.amman-admin #app .row{gap:8px!important;align-items:flex-start!important}
-body.amman-admin #app .row>div{max-width:100%!important;overflow-wrap:anywhere}
-body.amman-admin #app .row .money{white-space:nowrap}
-body.amman-admin #app .pb{padding:12px!important}
-body.amman-admin #app .cp-radar-panel{grid-template-columns:minmax(0,1fr)!important;padding:12px!important}
-body.amman-admin #app .cp-radar-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-body.amman-admin #app .cp-radar-stat{min-width:0;overflow-wrap:anywhere}
-body.amman-admin #app .table table{min-width:max-content!important}
-body.amman-admin #app .table :is(th,td){font-size:12px!important;padding:10px!important}
-body.amman-admin #app .side .nav{background:transparent!important}
-body.amman-admin #app .side .nav button{min-height:44px!important;flex-shrink:0!important}
-body.amman-admin .modal.show{padding:10px!important}
-body.amman-admin .modal-card{width:100%!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;border-radius:16px!important}
-body.amman-admin .modal-body{padding:12px!important}
-body.amman-admin .modal-body .form-grid{grid-template-columns:minmax(0,1fr)!important}
-body.amman-admin .modal-body :is(input,select,textarea){font-size:16px!important}
-body.amman-admin .modal-body .btn{min-height:44px;white-space:normal}
-body.amman-admin .modal-body .addcap-save{position:static!important}
-body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!important;z-index:10020!important}
-}
-@media(max-width:360px){body.amman-admin #app .filters{grid-template-columns:minmax(0,1fr)!important}}
-</style></head>
-<body class="amman-admin">
-<div id="login" class="login">
- <div class="login-card"><img class="logo" src="/assets/amman-logo.jpeg"><div style="color:var(--orange);font-size:11px;font-weight:900;letter-spacing:2px">ADMIN CENTER</div><h1>AMMAN DELIVERY</h1><p class="muted">لوحة الإدارة والمحاسبة الأسبوعية</p><input id="lu" class="input" value="admin" placeholder="اسم المستخدم"><input id="lp" class="input" type="password" placeholder="كلمة السر" style="margin-top:8px"><button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="loginAdmin()">دخول</button><div id="lerr" style="color:#ff9999;font-size:12px;margin-top:8px"></div></div>
+<div id="login" class="ux-login">
+ <div class="ux-login-bg" aria-hidden="true"><img src="/assets/amman-roman-theatre.jpeg" alt=""></div>
+ <span class="ux-login-beam" aria-hidden="true"></span><span class="ux-login-beam b2" aria-hidden="true"></span>
+ <div class="ux-login-wrap">
+  <div class="ux-login-mark"><img src="/assets/amman-logo.jpeg" alt="AMMAN DELIVERY"><strong>AMMAN</strong><span>DELIVERY</span></div>
+  <section class="ux-login-card" aria-label="دخول الإدارة">
+   <h1>لوحة <em>الإدارة</em></h1>
+   <p class="lead">المحاسبة الأسبوعية وإدارة الكباتن والقروبات</p>
+   <div class="stack">
+    <input id="lu" class="input" value="admin" placeholder="اسم المستخدم" autocomplete="username" aria-label="اسم المستخدم">
+    <div class="pw-wrap"><input id="lp" class="input" type="password" placeholder="كلمة السر" autocomplete="current-password" aria-label="كلمة السر"><button class="pw-eye" type="button" onclick="const f=lp;f.type=f.type==='password'?'text':'password';this.textContent=f.type==='password'?'إظهار':'إخفاء'">إظهار</button></div>
+    <button class="btn btn-primary" onclick="loginAdmin()">دخول ←</button>
+   </div>
+   <div id="lerr" class="lerr" role="status" aria-live="polite"></div>
+  </section>
+  <div class="ux-login-foot">🔒 دخول الإدارة فقط · <a href="/captain">بوابة الكابتن</a></div>
+ </div>
 </div>
 
-<div id="app" class="app">
-<header class="top"><div class="brand"><img src="/assets/amman-logo.jpeg"><span>AMMAN <b>DELIVERY</b> — الإدارة</span></div><div class="top-actions"><button id="amAdminInstallBtn" type="button" class="btn am-admin-install-btn">📲 تثبيت تطبيق الإدارة</button><a href="/" class="btn">🏠 الرئيسية</a><button class="btn" onclick="loadAll()">↻ تحديث</button><button class="btn btn-danger" onclick="logout()">خروج</button></div></header>
-<div class="wrap">
-<aside class="side"><div class="nav">
-<button class="active" onclick="go('overview',this)">⌂ نظرة عامة</button>
-<button onclick="go('daily',this)">📥 جرد اليوم</button>
-<button onclick="go('weekly',this)">📆 التسكير الأسبوعي</button>
-<button onclick="go('registrations',this)">🆕 كابتن جديد <span id="registrationBadge" class="badge wait" style="margin-right:auto">0</span></button>
-<button onclick="go('captains',this)">👥 الكباتن الفعالين</button>
-<button onclick="go('stopped',this)">⛔ الكباتن الموقوفين</button>
-<button onclick="go('archive',this)">📚 أرشيف الأسابيع</button>
-<button onclick="go('groups',this)">◎ القروبات والفحص</button>
-<button onclick="go('negative-remove',this)">🧹 إزالة الرصيد السالب</button>
-<button onclick="go('unregistered',this)">⚠️ الأرقام غير المسجلة <span id="unknownBadge" class="badge off" style="margin-right:auto">0</span></button>
-<button onclick="go('authorized',this)">🚫 الأرقام المخولة</button>
-<button onclick="go('system-transfer',this)">💸 التحويل للنظام</button>
-<button onclick="go('objections',this)">⚠️ اعتراضات الكباتن</button>
-<button onclick="go('audit',this)">📝 السجل الإداري</button>
-</div></aside>
-<main class="main">
-<div class="hero"><div><h1>إدارة <span>AMMAN DELIVERY</span> ✦</h1><div class="week" id="weekLabel">جاري تحميل الأسبوع الحالي...</div></div><div class="hero-actions"><button type="button" class="btn btn-green amman-export" onclick="exportCaptainSheet()">📊 تصدير الكباتن Excel</button><button class="btn btn-primary" onclick="go('weekly')">📆 فتح التسكير الأسبوعي</button><button class="btn" onclick="scanGroups()">🔍 فحص أعضاء القروبات</button></div></div>
-
+<div id="app" class="app" style="display:none">
+<div class="ux-app" id="uxApp">
+<aside class="ux-side" aria-label="قائمة الإدارة">
+ <div class="ux-brand"><img src="/assets/amman-logo.jpeg" alt=""><div><strong>AMMAN</strong><span>DELIVERY</span></div></div>
+ <nav class="ux-nav nav">
+<div class="nav-group">العمل اليومي</div>
+<button class="active" data-sec="overview" onclick="go('overview',this)"><span class="ni">⌂</span>نظرة عامة</button>
+<button data-sec="daily" onclick="go('daily',this)"><span class="ni">📥</span>جرد اليوم</button>
+<button data-sec="weekly" onclick="go('weekly',this)"><span class="ni">📆</span>التسكير الأسبوعي</button>
+<button data-sec="archive" onclick="go('archive',this)"><span class="ni">📚</span>أرشيف الأسابيع</button>
+<div class="nav-group">الكباتن</div>
+<button data-sec="registrations" onclick="go('registrations',this)"><span class="ni">🆕</span>طلبات التسجيل <span id="registrationBadge" class="badge wait nav-badge" data-zero>0</span></button>
+<button data-sec="captains" onclick="go('captains',this)"><span class="ni">👥</span>الكباتن الفعالين</button>
+<button data-sec="stopped" onclick="go('stopped',this)"><span class="ni">⛔</span>الموقوفين والتكرار</button>
+<button data-sec="unregistered" onclick="go('unregistered',this)"><span class="ni">⚠️</span>أرقام غير مسجلة <span id="unknownBadge" class="badge off nav-badge" data-zero>0</span></button>
+<button data-sec="negative-remove" onclick="go('negative-remove',this)"><span class="ni">🧹</span>الرصيد السالب</button>
+<button data-sec="objections" onclick="go('objections',this)"><span class="ni">💬</span>الاعتراضات <span id="objectionBadge" class="badge wait nav-badge" data-zero>0</span></button>
+<button data-sec="announcements" onclick="go('announcements',this)"><span class="ni">📢</span>إعلانات الكباتن</button>
+<div class="nav-group">الإعدادات</div>
+<button data-sec="groups" onclick="go('groups',this)"><span class="ni">◎</span>القروبات والفحص</button>
+<button data-sec="authorized" onclick="go('authorized',this)"><span class="ni">🚫</span>الأرقام المخولة</button>
+<button data-sec="system-transfer" onclick="go('system-transfer',this)"><span class="ni">💸</span>التحويل للنظام</button>
+<button data-sec="audit" onclick="go('audit',this)"><span class="ni">📝</span>السجل الإداري</button>
+ </nav>
+ <div class="ux-side-foot"><a href="/">⌂ لوحة المتابعة المباشرة</a><a href="/captain">↗ بوابة الكابتن</a><span>© 2026 DropCode</span></div>
+</aside>
+<div class="ux-scrim" onclick="uxNav(false)"></div>
+<div class="ux-main">
+ <header class="ux-top">
+  <button class="btn icon-btn ux-menu-btn" type="button" aria-label="القائمة" onclick="uxNav()">☰</button>
+  <div class="ux-top-title"><small>AMMAN DELIVERY / ADMIN</small><strong id="uxTitle">نظرة عامة</strong></div>
+  <div class="ux-pulse" id="uxPulse" aria-label="حالة النظام"><span class="pulse-item" data-k="whatsapp"><i></i>WhatsApp <b>…</b></span><span class="pulse-item" data-k="db"><i></i>DB <b>…</b></span><span class="pulse-item" data-k="worker"><i></i>Worker <b>…</b></span><span class="pulse-item" data-k="queue"><i></i>Queue <b>…</b></span></div>
+  <div class="ux-top-actions">
+   <button id="amAdminInstallBtn" type="button" class="btn am-admin-install-btn hide-m">📲 تثبيت</button>
+   <button class="btn icon-btn" type="button" title="تحديث" aria-label="تحديث" onclick="loadAll()">↻</button>
+   <button class="btn btn-danger" type="button" onclick="logout()">خروج</button>
+  </div>
+ </header>
+ <main class="ux-content main">
 <section id="s-overview" class="section active">
+<div class="ux-hero">
+ <div><small><i class="live-dot"></i> ADMIN CONTROL CENTER</small><h1>إدارة <span>AMMAN DELIVERY</span></h1><div class="week" id="weekLabel">جاري تحميل الأسبوع الحالي...</div></div>
+ <div class="hero-actions"><button type="button" class="btn btn-green amman-export" onclick="exportCaptainSheet()">📊 تصدير الكباتن Excel</button><button class="btn btn-primary" onclick="go('weekly')">📆 فتح التسكير الأسبوعي</button></div>
+</div>
 <div class="stats">
 <div class="stat"><span>كباتن فعالين</span><b id="ovActive">0</b><div class="small">تُحسب الأرضية للمتفاعلين منهم فقط</div></div>
 <div class="stat"><span>كباتن موقوفين</span><b id="ovStopped">0</b><div class="small">لا تنزل عليهم أرضية</div></div>
@@ -223,9 +85,9 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 </div>
 <div class="grid2">
 <div class="panel"><div class="ph"><div><h3>💰 ملخص التسوية الحالية</h3><small>قبل إغلاق الأسبوع</small></div></div><div class="pb" id="overviewSettlement"></div></div>
-<div class="panel"><div class="ph"><div><h3>⚡ إجراءات سريعة</h3><small>كلها يدوية وتحت سيطرتك</small></div></div><div class="pb grid2"><button class="btn btn-primary" onclick="openAddCaptain()">➕ إضافة كابتن</button><button class="btn" onclick="go('registrations')">🆕 طلبات التسجيل</button><button class="btn" onclick="previewClose()">👁️ معاينة التسكير</button><button class="btn" onclick="applyFloor()">🧾 إضافة أرضية 0.50</button><button class="btn" onclick="completeFloor()">🧾 استكمال الأرضيات</button><button class="btn btn-green" onclick="previewInactiveFloorRefund()">↩️ استرجاع أرضية غير المتفاعلين (مؤقت)</button><button class="btn" onclick="scanGroups()">🔍 فحص القروبات</button><button class="btn" onclick="refreshWhatsappNames()">🔄 تحديث أسماء واتساب</button><button class="btn" onclick="go('archive')">📚 الأرشيف</button></div></div>
+<div class="panel"><div class="ph"><div><h3>⚡ إجراءات سريعة</h3><small>كلها يدوية وتحت سيطرتك</small></div></div><div class="pb grid2 quick-actions"><button class="btn btn-primary" onclick="openAddCaptain()">➕ إضافة كابتن</button><button class="btn" onclick="previewClose()">👁️ معاينة التسكير</button><button class="btn" onclick="applyFloor()">🧾 إضافة أرضية 0.50</button><button class="btn" onclick="completeFloor()">🧾 استكمال الأرضيات</button><button class="btn btn-green" onclick="previewInactiveFloorRefund()">↩️ استرجاع أرضية غير المتفاعلين (مؤقت)</button><button class="btn" onclick="refreshWhatsappNames()">🔄 تحديث أسماء واتساب</button></div></div>
 </div>
-<div class="panel" style="margin-top:12px" id="oldBalancesPanel">
+<div class="panel" id="oldBalancesPanel">
   <div class="ph">
     <div><h3>🔄 إجمالي الأرصدة القديمة</h3><small>الأرصدة غير المسددة من جميع الأسابيع السابقة — منفصلة عن حسبة الأسبوع الحالي</small></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="badge wait" id="oldBalanceCountBadge">0 رصيد</span><button class="btn" onclick="loadOldBalances()">↻ تحديث</button></div>
@@ -263,7 +125,7 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
     <tbody id="dailyLedgerBody"><tr><td colspan="7" class="empty">جاري تحميل جرد اليوم...</td></tr></tbody>
   </table></div>
 </div>
-<div class="panel" style="margin-top:12px">
+<div class="panel">
   <div class="ph"><div><h3>⏳ بانتظار تسجيل رقم</h3><small>وصلت اليوم لكنها لم تدخل بالحسبة النهائية</small></div></div>
   <div class="table"><table>
     <thead><tr><th>الوقت</th><th>المنتج</th><th>المستهلك</th><th>الريأكشن</th><th>القيمة</th><th>الحالة</th></tr></thead>
@@ -277,7 +139,7 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 <div class="pb"><div class="callout">الأرضية والتسكير <b>يدويان</b>. زر <b>استكمال الأرضيات</b> يفحص الكباتن المتفاعلين خلال الأسبوع ويضيف الأرضية فقط للناقصين بدون تكرار. <b>الرصيد القديم</b> هو أي مبلغ غير مسدد من الأسبوع السابق ويُحتسب مرة واحدة ضمن الصافي الجديد.</div></div>
 <div class="table"><table><thead><tr><th>الكابتن</th><th>الحالة</th><th>إله — إنتاج</th><th>عليه — استهلاك</th><th>الأرضية</th><th>رصيد قديم</th><th>مجموع عليه</th><th>الصافي</th><th>النتيجة</th></tr></thead><tbody id="weeklyBody"></tbody></table></div>
 </div>
-<div class="panel" style="margin-top:12px"><div class="ph"><div><h3>✏️ التصحيحات اليدوية</h3><small>تضاف للأسبوع الحالي فقط وتظهر في السجل الإداري</small></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>النوع</th><th>القيمة</th><th>ملاحظة</th><th>الوقت</th><th></th></tr></thead><tbody id="adjustBody"></tbody></table></div></div><div class="panel" style="margin-top:12px"><div class="ph"><div><h3>➕ إضافة إنتاج / استهلاك</h3><small>اكتب عدد الأوردرات — كل أوردر = 0.25 د.أ</small></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>النوع</th><th>عدد الأوردرات</th><th>القيمة</th><th>ملاحظة</th><th>الوقت</th><th></th></tr></thead><tbody id="manualMovBody"></tbody></table></div></div><div class="panel" style="margin-top:12px"><div class="ph"><div><h3>🎯 تصحيحات الرصيد النهائي</h3><small>الفرق المعتمد بعد الجرد، مع بقاء الحركات الأصلية كما هي</small></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>قبل</th><th>بعد</th><th>الفرق</th><th>السبب</th><th>الوقت</th></tr></thead><tbody id="balanceCorrBody"></tbody></table></div></div>
+<div class="panel" id="adjustPanel" hidden><div class="ph"><div><h3>✏️ التصحيحات اليدوية (قديمة)</h3><small>تضاف للأسبوع الحالي فقط وتظهر في السجل الإداري</small></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>النوع</th><th>القيمة</th><th>ملاحظة</th><th>الوقت</th><th></th></tr></thead><tbody id="adjustBody"></tbody></table></div></div><div class="panel"><div class="ph"><div><h3>➕ إضافة إنتاج / استهلاك</h3><small>اكتب عدد الأوردرات — كل أوردر = 0.25 د.أ</small></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>النوع</th><th>عدد الأوردرات</th><th>القيمة</th><th>ملاحظة</th><th>الوقت</th><th></th></tr></thead><tbody id="manualMovBody"></tbody></table></div></div><div class="panel"><div class="ph"><div><h3>🎯 تصحيحات الرصيد النهائي</h3><small>الفرق المعتمد بعد الجرد، مع بقاء الحركات الأصلية كما هي</small></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>قبل</th><th>بعد</th><th>الفرق</th><th>السبب</th><th>الوقت</th></tr></thead><tbody id="balanceCorrBody"></tbody></table></div></div>
 </div>
 </section>
 
@@ -285,7 +147,7 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 <div class="panel"><div class="ph"><div><h3>🆕 طلبات تسجيل الكباتن الجدد</h3><small>الطلب ما يتحول لكابتن إلا لما تضغط قبول</small></div><div class="filters"><button class="btn btn-primary" onclick="copyRegistrationLink()">📋 نسخ رابط التسجيل</button><a class="btn" href="/register" target="_blank">🔗 فتح الرابط</a><button class="btn" onclick="loadRegistrations()">↻ تحديث</button></div></div>
 <div class="pb"><div class="callout">رابط التسجيل: <b id="registrationLinkText" dir="ltr"></b><br>✅ عند القبول ينضاف الكابتن تلقائياً بقائمة الكباتن بكلمة سر أولية 123456، وبعد أول دخول يكمل كلمة السر وطريقة التحويل.</div></div>
 <div class="table"><table><thead><tr><th>#</th><th>الاسم</th><th>الرقم</th><th>المستندات</th><th>ملاحظة</th><th>وقت الطلب</th><th>إجراء</th></tr></thead><tbody id="registrationPendingBody"></tbody></table></div></div>
-<div class="panel" style="margin-top:12px"><div class="ph"><div><h3>📚 آخر طلبات التسجيل</h3><small>المقبولة والمرفوضة تبقى محفوظة كسجل</small></div></div><div class="table"><table><thead><tr><th>الاسم</th><th>الرقم</th><th>الحالة</th><th>ملاحظة الإدارة</th><th>المراجعة</th></tr></thead><tbody id="registrationHistoryBody"></tbody></table></div></div>
+<div class="panel"><div class="ph"><div><h3>📚 آخر طلبات التسجيل</h3><small>المقبولة والمرفوضة تبقى محفوظة كسجل</small></div></div><div class="table"><table><thead><tr><th>الاسم</th><th>الرقم</th><th>الحالة</th><th>ملاحظة الإدارة</th><th>المراجعة</th></tr></thead><tbody id="registrationHistoryBody"></tbody></table></div></div>
 </section>
 
 <section id="s-captains" class="section">
@@ -293,13 +155,12 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 </section>
 
 <section id="s-stopped" class="section">
-<div class="panel"><div class="ph"><div><h3>⚠️ فحص التكرار</h3><small>أي اسم أو رقم مكرر موجود بالنظام يظهر هنا فوراً</small></div><button class="btn" onclick="loadDuplicates()">🔄 تحديث الفحص</button></div><div id="duplicateSummary" class="callout">جاري فحص التكرارات...</div><div id="duplicateDetails" style="margin-top:10px"></div></div>
-
 <div class="panel"><div class="ph"><div><h3>⛔ الكباتن الموقوفين</h3><small>لا يتم حذفهم ولا تنزل عليهم أرضية</small></div><div class="filters"><input id="stopSearch" class="input" inputmode="search" placeholder="🔎 بحث بالاسم أو رقم الكابتن" oninput="renderCaptains()"><button class="btn" onclick="scanGroups()">🔍 إعادة الفحص</button></div></div><div class="table"><table><thead><tr><th>الاسم</th><th>الرقم</th><th>سبب الإيقاف</th><th>آخر ظهور بالقروبات</th><th>آخر فحص</th><th>إعداد الحساب</th><th>التحويل</th><th>إجراء</th></tr></thead><tbody id="stoppedCaps"></tbody></table></div></div>
+<div class="panel"><div class="ph"><div><h3>⚠️ فحص التكرار</h3><small>أي اسم أو رقم مكرر موجود بالنظام يظهر هنا فوراً</small></div><button class="btn" onclick="loadDuplicates()">🔄 تحديث الفحص</button></div><div class="pb"><div id="duplicateSummary" class="callout">جاري فحص التكرارات...</div><div id="duplicateDetails" style="margin-top:10px"></div></div></div>
 </section>
 
 <section id="s-archive" class="section">
-<div class="panel"><div class="ph"><div><h3>📚 أرشيف الأسابيع</h3><small>كل أسبوع مقفل محفوظ كما هو</small></div><div class="filters" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px"><input id="archiveCaptainSearch" type="search" class="input" placeholder="🔎 بحث باسم الكابتن أو رقمه بكل الأسابيع" aria-label="بحث عن كابتن في أرشيف الأسابيع" oninput="searchArchiveCaptains()" style="min-width:230px;max-width:320px"><span id="archiveCaptainSearchStatus" class="muted" style="font-size:11px"></span><button class="btn" onclick="loadArchive()">↻ تحديث</button></div></div><div class="table"><table><thead><tr><th>الأسبوع</th><th>من</th><th>إلى</th><th>الأرضيات</th><th>للكباتن</th><th>على الكباتن</th><th>غير مسدد</th><th></th></tr></thead><tbody id="archiveBody"></tbody></table></div></div><div style="padding:12px 14px;border-top:1px solid var(--line,rgba(255,255,255,.12));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><div><b>🧹 تصفير الأرصدة القديمة</b><div class="muted" style="font-size:12px">حذف جميع الأسابيع المغلقة نهائيًا وأرصِدتها المرحلة، مع الإبقاء على الأسبوع المفتوح وحركاته كما هي. لا يمكن التراجع.</div></div><button class="btn btn-danger" onclick="resetAllOldBalances()">🧹 تصفير الأرصدة القديمة</button></div><div class="panel"><div class="ph"><h3>سلة محذوفات الأسابيع</h3><button class="btn" onclick="loadTrash()">عرض المحذوفات</button></div><div class="table"><table><thead><tr><th>الأسبوع</th><th>من</th><th>إلى</th><th>تاريخ الحذف</th><th>استرجاع</th></tr></thead><tbody id="trashBody"></tbody></table></div></div>
+<div class="panel"><div class="ph"><div><h3>📚 أرشيف الأسابيع</h3><small>كل أسبوع مقفل محفوظ كما هو</small></div><div class="filters"><input id="archiveCaptainSearch" type="search" class="input" placeholder="🔎 بحث باسم الكابتن أو رقمه بكل الأسابيع" aria-label="بحث عن كابتن في أرشيف الأسابيع" oninput="searchArchiveCaptains()"><span id="archiveCaptainSearchStatus" class="muted" style="font-size:11px"></span><button class="btn" onclick="loadArchive()">↻ تحديث</button></div></div><div class="table"><table><thead><tr><th>الأسبوع</th><th>من</th><th>إلى</th><th>الأرضيات</th><th>للكباتن</th><th>على الكباتن</th><th>غير مسدد</th><th></th></tr></thead><tbody id="archiveBody"></tbody></table></div></div><div class="panel"><div class="ph"><h3>🗑️ سلة محذوفات الأسابيع</h3><button class="btn" onclick="loadTrash()">عرض المحذوفات</button></div><div class="table"><table><thead><tr><th>الأسبوع</th><th>من</th><th>إلى</th><th>تاريخ الحذف</th><th>استرجاع</th></tr></thead><tbody id="trashBody"><tr><td colspan="5" class="empty">اضغط «عرض المحذوفات»</td></tr></tbody></table></div></div><div class="panel danger-zone"><div class="ph"><div><b>🧹 تصفير الأرصدة القديمة</b><div class="muted" style="font-size:12px">حذف جميع الأسابيع المغلقة نهائيًا وأرصِدتها المرحلة، مع الإبقاء على الأسبوع المفتوح وحركاته كما هي. لا يمكن التراجع.</div></div><button class="btn btn-danger" onclick="resetAllOldBalances()">🧹 تصفير الأرصدة القديمة</button></div></div>
 </section>
 
 
@@ -314,8 +175,8 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
       ⚠️ التنفيذ يدوي وبطيء للحماية: حد أقصى 5 كباتن بالدفعة، ومهلة بين عمليات الإزالة.
       إذا رجع DROPCODE/WhatsApp Rate Limit أو مشكلة صلاحيات، العملية تتوقف.
     </div>
-    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">
-      <label for="negativeWeekSelect">اختر الأسبوع</label><select id="negativeWeekSelect" class="input" onchange="changeNegativeWeek()" style="max-width:265px"></select>
+    <div class="filters" style="margin-top:12px">
+      <select id="negativeWeekSelect" class="select" aria-label="اختر الأسبوع" onchange="changeNegativeWeek()"></select>
       <span class="badge wait" id="negativeCarryWeek">الأسبوع: —</span>
       <span class="badge off" id="negativeCarryCount">0 كابتن</span>
       <button class="btn" onclick="toggleNegativeCarryAll(true)">تحديد أول 5</button>
@@ -328,20 +189,20 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
   </table></div>
 </div>
 
-<div class="panel" style="margin-top:12px">
+<div class="panel">
  <div class="ph"><div><h3>✓ تم إزالتهم يدويًا — هذا الأسبوع</h3><small>علامة محاسبية فقط؛ لا تصفّر الرصيد ولا ترسل واتساب تلقائيًا</small></div><button class="btn" onclick="refreshNegativeWeekly()">↻ تحديث</button></div>
  <div class="pb"><span class="badge info" id="negativeWeeklyManualRemovedCount">0 كابتن</span><div class="muted" style="margin-top:6px">المطالبة تظهر فقط إذا كان الرصيد الحالي سالبًا، ويمكن التراجع عن علامة الإزالة دون إعادة الكابتن إلى القروب.</div></div>
  <div class="table"><table><thead><tr><th>الكابتن</th><th>الرقم</th><th>التاريخ</th><th>الدين عند الإزالة</th><th>المستحق الحالي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="negativeWeeklyManualRemovedBody"><tr><td colspan="7" class="empty">اختر الأسبوع</td></tr></tbody></table></div>
 </div>
 
-<div class="panel" style="margin-top:12px">
+<div class="panel">
   <div class="ph">
     <div><h3>✅ تمت إزالتهم بواسطة النظام</h3><small>يبقون هنا حتى ترجعهم يدويًا للقروبات</small></div>
     <div class="filters"><button class="btn" onclick="loadNegativeCarryRemoved()">↻ تحديث</button></div>
   </div>
   <div class="pb">
     <div class="callout">↩️ زر الإرجاع شغال دائماً حتى لو الرصيد لسه سالب، ويعيد الكابتن لنفس القروبات التي انشال منها بشكل تدريجي.</div>
-    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><span class="badge info" id="negativeRemovedCount">0 كابتن</span></div>
+    <div style="margin-top:10px"><span class="badge info" id="negativeRemovedCount">0 كابتن</span></div>
   </div>
   <div class="table"><table>
     <thead><tr><th>الكابتن</th><th>الرقم</th><th>تاريخ الإزالة</th><th>الصافي الحالي</th><th>القروبات</th><th>الحالة</th><th>إجراء</th></tr></thead>
@@ -349,7 +210,7 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
   </table></div>
 </div>
 
-<div class="panel" style="margin-top:12px">
+<div class="panel">
   <div class="ph"><div><h3>📋 نتيجة آخر تنفيذ</h3><small>مين انشال أو رجع ومن أي قروب وأي عملية فشلت</small></div></div>
   <div class="table"><table>
     <thead><tr><th>الكابتن</th><th>القروب</th><th>النتيجة</th><th>التفاصيل</th></tr></thead>
@@ -361,7 +222,7 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 <section id="s-groups" class="section">
 <div class="grid2">
 <div class="panel"><div class="ph"><div><h3>◎ القروبات المعتمدة</h3><small>القروب المفعّل يدخل بالحساب والفحص، و«مصدر التسجيل» فقط يسمح بإضافة كباتن تلقائياً أو من الشيت</small></div><div class="filters"><button class="btn btn-primary" onclick="openAddGroup()">➕ إضافة قروب</button><button class="btn" onclick="loadGroups()">↻</button></div></div><div class="pb" id="groupsList"></div></div>
-<div class="panel"><div class="ph"><div><h3>🔍 فحص أعضاء القروبات</h3><small>يحدّث الحالة ويضيف تلقائياً فقط من قروب مصدر التسجيل</small></div></div><div class="pb"><div class="callout">زر الفحص يقارن أرقام الكباتن مع القروبات المفعلة. الموجود يصير <b>فعال</b>، وغير الموجود يصير <b>موقوف</b>. إنشاء كابتن جديد مسموح فقط من القروب المحدد كـ <b>مصدر تسجيل</b>.</div><button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="scanGroups()">🔍 ابدأ الفحص الآن</button><div id="scanResult" style="margin-top:12px"></div><button class="btn" style="width:100%;margin-top:10px" onclick="repairGroupPhones()">🛠️ تصليح أرقام قروب محدد (معاينة أولاً)</button><div id="repairGroupResult" style="margin-top:10px"></div></div></div>
+<div class="panel"><div class="ph"><div><h3>🔍 فحص أعضاء القروبات</h3><small>يحدّث الحالة ويضيف تلقائياً فقط من قروب مصدر التسجيل</small></div></div><div class="pb"><div class="callout">زر الفحص يقارن أرقام الكباتن مع القروبات المفعلة. الموجود يصير <b>فعال</b>، وغير الموجود يصير <b>موقوف</b>. إنشاء كابتن جديد مسموح فقط من القروب المحدد كـ <b>مصدر تسجيل</b>.</div><button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="scanGroups()">🔍 ابدأ الفحص الآن</button><div id="scanResult"></div><button class="btn" style="width:100%;margin-top:10px" onclick="repairGroupPhones()">🛠️ تصليح أرقام قروب محدد (معاينة أولاً)</button><div id="repairGroupResult" style="margin-top:10px"></div></div></div>
 </div>
 </section>
 
@@ -384,7 +245,7 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 <div class="grid2">
   <div class="panel"><div class="ph"><div><h3>💸 بيانات التحويل للنظام</h3><small>هذه البيانات تظهر لكل الكباتن عند التحويل للنظام</small></div><button class="btn" onclick="loadSystemTransferSettings()">↻ تحديث</button></div>
     <div class="pb form-grid">
-      <div><div class="muted" style="font-size:11px;margin-bottom:5px">طريقة التحويل</div><input id="stMethod" class="input" placeholder="مثال: " oninput="renderSystemTransferPreview()"></div>
+      <div><div class="muted" style="font-size:11px;margin-bottom:5px">طريقة التحويل</div><input id="stMethod" class="input" placeholder="مثال: CliQ" oninput="renderSystemTransferPreview()"></div>
       <div><div class="muted" style="font-size:11px;margin-bottom:5px">اسم صاحب الحساب</div><input id="stName" class="input" placeholder="اسم المستفيد" oninput="renderSystemTransferPreview()"></div>
       <div class="wide"><div class="muted" style="font-size:11px;margin-bottom:5px">الرقم / الحساب</div><input id="stNumber" class="input" dir="ltr" placeholder="رقم المحفظة أو الحساب" oninput="renderSystemTransferPreview()"></div>
       <div class="wide"><div class="muted" style="font-size:11px;margin-bottom:5px">ملاحظة للكباتن (اختياري)</div><input id="stNote" class="input" placeholder="مثال: اكتب اسمك في وصف الحوالة" oninput="renderSystemTransferPreview()"></div>
@@ -396,6 +257,13 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 </div>
 </section>
 
+<section id="s-announcements" class="section">
+<div class="grid2">
+<div class="panel"><div class="ph"><div><h3>📢 إعلان جديد للكباتن</h3><small>يظهر أعلى الصفحة الرئيسية عند كل الكباتن</small></div></div><div class="pb form-grid"><input id="anTitle" class="input wide" placeholder="عنوان الإعلان"><textarea id="anBody" class="input wide" style="height:110px;padding:10px 12px" placeholder="نص الإعلان"></textarea><label class="wide" style="display:flex;gap:8px;align-items:center"><input id="anImportant" type="checkbox"> إعلان مهم (بلون مميز)</label><button class="btn btn-primary wide" onclick="createAnnouncement()">📢 نشر الإعلان</button></div></div>
+<div class="panel"><div class="ph"><div><h3>الإعلانات المنشورة</h3><small>آخر 3 إعلانات فعالة تظهر عند الكابتن</small></div><button class="btn" onclick="loadAnnouncements()">↻</button></div><div class="pb" id="announcementsList"><div class="empty">جاري التحميل...</div></div></div>
+</div>
+</section>
+
 <section id="s-objections" class="section">
 <div class="panel"><div class="ph"><div><h3>⚠️ اعتراضات الكباتن</h3><small>الاعتراض لا يغيّر الرصيد تلقائياً — راجعه ثم حدث الحالة</small></div><button class="btn" onclick="loadObjections()">↻</button></div><div class="table"><table><thead><tr><th>#</th><th>الكابتن</th><th>المشكلة</th><th>الحالة</th><th>الوقت</th><th>إجراء</th></tr></thead><tbody id="objectionsBody"></tbody></table></div></div>
 </section>
@@ -404,10 +272,23 @@ body.amman-admin .toast{bottom:calc(12px + env(safe-area-inset-bottom))!importan
 <div class="panel"><div class="ph"><div><h3>📝 السجل الإداري</h3><small>الأرضية، التسكير، التصحيحات، الفحص والتسويات</small></div><button class="btn" onclick="loadAudit()">↻</button></div><div class="table"><table><thead><tr><th>الوقت</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody id="auditBody"></tbody></table></div></div>
 </section>
 
-</main></div></div>
+
+ </main>
+</div>
+</div>
+</div>
 
 <div id="modal" class="modal"><div class="modal-card"><div class="modal-head"><b id="modalTitle">تفاصيل</b><button class="btn close" onclick="hideModal()">×</button></div><div id="modalBody" class="modal-body"></div></div></div>
 <div id="toast" class="toast"></div>
+
+<div id="amAdminInstallModal" class="am-admin-install-overlay" hidden role="dialog" aria-modal="true" aria-label="تعليمات تثبيت تطبيق الإدارة">
+  <div class="am-admin-install-dialog">
+    <h3>📲 تثبيت تطبيق الإدارة</h3>
+    <p id="amAdminInstallHelp"></p>
+    <button type="button" class="btn btn-primary" data-am-install-close>تمام، فهمت</button>
+  </div>
+</div>
+<footer class="amman-footer"><strong>AMMAN DELIVERY</strong> <span aria-hidden="true">•</span> نظام إدارة التوصيل والحسابات</footer>
 
 <script>
 let token=localStorage.amman_token||'', state={week:null,rows:[],totals:{},captains:[],archive:[],groups:[],authorized:[],adjustments:[],manualMovements:[],balanceCorrections:[],audit:[],objections:[],registrations:[],unregistered:[],legacyUnknown:0,duplicates:{phone_duplicates:[],name_duplicates:[],total:0},systemTransfer:null,oldBalances:{rows:[],total:0,count:0,captains:0},dailyLedger:{rows:[],pending:[],summary:{orders:0,production:0,consumption:0,pending_registration:0},date:""}};
@@ -430,10 +311,11 @@ async function api(url,opt={}){
  }
  if(!r.ok)j.httpStatus=r.status;return j;
 }
-async function loginAdmin(){lerr.textContent='';const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:lu.value.trim(),password:lp.value})});const j=await r.json();if(j.ok){token=j.token;localStorage.amman_token=token;show()}else lerr.textContent='بيانات الدخول غير صحيحة'}
+async function loginAdmin(){lerr.textContent='جاري الدخول...';let j={};try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:lu.value.trim(),password:lp.value})});j=await r.json().catch(()=>({}))}catch(e){lerr.textContent='تعذر الاتصال بالسيرفر — جرّب مرة ثانية';return}if(j.ok){lerr.textContent='';token=j.token;localStorage.amman_token=token;show()}else lerr.textContent='بيانات الدخول غير صحيحة'}
+[lu,lp].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(el===lu)lp.focus();else loginAdmin()}}));
 function logout(){localStorage.removeItem('amman_token');token='';app.style.display='none';login.style.display='grid';lerr.textContent=''}
-function show(){login.style.display='none';app.style.display='block';loadAll()}
-function go(n,b){const next=$('s-'+n),cur=document.querySelector('.section.active');if(!next)return;if(cur===next)return;if(cur)cur.classList.add('cp-leave');document.body.classList.add('cp-switching');setTimeout(()=>{document.querySelectorAll('.section').forEach(x=>x.classList.remove('active','cp-enter','cp-leave'));next.classList.add('active','cp-enter');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');if(n==='archive')loadArchive();if(n==='daily')loadDailyLedger();if(n==='negative-remove')loadNegativeRemovalSection();if(n==='audit')loadAudit();if(n==='registrations')loadRegistrations();if(n==='unregistered')loadUnregistered();if(n==='system-transfer')loadSystemTransferSettings();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{next.classList.remove('cp-enter');document.body.classList.remove('cp-switching')},480)},90)}
+function show(){login.style.display='none';app.style.display='block';loadAll();if(window.uxRuntime)uxRuntime()}
+function go(n,b){const next=$('s-'+n),cur=document.querySelector('.section.active');if(!next)return;uxNav(false);const nb=document.querySelector('.nav button[data-sec="'+n+'"]');if(nb&&window.uxTitle)uxTitle.textContent=nb.childNodes[1]?.textContent?.trim()||nb.textContent.trim();if(cur===next)return;if(cur)cur.classList.add('cp-leave');document.body.classList.add('cp-switching');setTimeout(()=>{document.querySelectorAll('.section').forEach(x=>x.classList.remove('active','cp-enter','cp-leave'));next.classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.sec===n));if(n==='archive')loadArchive();if(n==='daily')loadDailyLedger();if(n==='negative-remove')loadNegativeRemovalSection();if(n==='audit')loadAudit();if(n==='registrations')loadRegistrations();if(n==='unregistered')loadUnregistered();if(n==='system-transfer')loadSystemTransferSettings();if(n==='announcements')loadAnnouncements();if(n==='stopped')renderDuplicates();window.scrollTo({top:0,behavior:'smooth'});document.body.classList.remove('cp-switching')},90)}
 function showModal(title,html){modalTitle.textContent=title;modalBody.innerHTML=html;modal.classList.add('show')}function hideModal(){modal.classList.remove('show')}
 
 async function loadAll(){
@@ -451,9 +333,10 @@ function renderAll(){
  floorBtn.textContent=state.week?.floor_applied_at?'✅ الأرضية مضافة':'🧾 أرضية 0.50';floorBtn.disabled=!!state.week?.floor_applied_at;
  const wq=(window.weeklySearch?.value||'').trim();
  weeklyBody.innerHTML=[...state.rows].filter(x=>captainMatches(x,wq)).sort(captainSort).map(x=>{let n=Number(x.net),old=Number(x.old_balance||0),result=n>0?`<span class="badge ok">إله ${money(n)}</span>`:n<0?`<span class="badge off">عليه ${money(Math.abs(n))}</span>`:`<span class="badge info">صفر</span>`;return `<tr><td><b>${esc(x.name)}</b><div class="muted" dir="ltr">${esc(x.phone)}</div></td><td>${x.active?'<span class="badge ok">فعال</span>':'<span class="badge off">موقوف</span>'}</td><td class="money plus">${money(x.production)}</td><td class="money minus">${money(x.consumption)}</td><td class="money floor">${money(x.floor_fee)}</td><td class="money minus">${old>0?`<b>${money(old)}</b>`:'0.00'}</td><td>${money(Number(x.consumption)+Number(x.floor_fee)+old)}</td><td><b>${money(x.net)}</b></td><td><button class="btn" onclick='openBalanceCorrection(${JSON.stringify(x.phone)})'>✏️ الرصيد</button> ${result}</td></tr>`}).join('')||'<tr><td colspan="9" class="empty">لا يوجد كباتن مطابقين للبحث</td></tr>';
- renderCaptains();renderRegistrations();renderArchive();renderGroups();renderAuthorized();renderAdjustments();renderManualMovements();renderBalanceCorrections();renderObjections();renderUnknown();renderSystemTransferSettings();
+ renderCaptains();renderRegistrations();renderArchive();renderGroups();renderAuthorized();renderAdjustments();renderManualMovements();renderBalanceCorrections();renderObjections();renderUnknown();renderSystemTransferSettings();renderDuplicates();
 }
 
+function syncNavBadges(){document.querySelectorAll('.nav .nav-badge').forEach(b=>b.toggleAttribute('data-zero',!Number(b.textContent)))}
 function renderDailyLedger(){
  const d=state.dailyLedger||{},s=d.summary||{},rows=d.rows||[],pending=d.pending||[];
  if(window.dailyOrders)dailyOrders.textContent=Number(s.orders||0);
@@ -475,21 +358,6 @@ async function loadDailyLedger(){
 
 let negativeCarryCandidates=[];
 let negativeCarryRemoved=[];
-
-function renderNegativeCarryCandidates(){
-  if(!window.negativeCarryBody)return;
-  negativeCarryCount.textContent=negativeCarryCandidates.length+' كابتن';
-  negativeCarryBody.innerHTML=negativeCarryCandidates.map(x=>'<tr>'+
-    '<td><input type="checkbox" class="neg-carry-check" value="'+esc(x.phone)+'"></td>'+
-    '<td><b>'+esc(x.name)+'</b></td>'+
-    '<td dir="ltr">'+esc(x.phone)+'</td>'+
-    '<td class="money minus">'+money(x.old_balance)+'</td>'+
-    '<td class="money minus"><b>'+money(x.current_net)+'</b></td>'+
-    '<td class="money plus">'+money(x.current_week_production)+'</td>'+
-    '<td class="money minus">'+money(x.current_week_consumption)+'</td>'+
-    '<td><span class="badge ok">جاهز للإزالة</span></td>'+
-  '</tr>').join('')||'<tr><td colspan="8" class="empty">✅ ما في كباتن مؤهلين للإزالة حالياً</td></tr>';
-}
 
 function removedGroupsHtml(groups){
   const xs=Array.isArray(groups)?groups:[];
@@ -516,7 +384,6 @@ async function loadNegativeCarryCandidates(){
   if(!j.ok){tell('❌ تعذر تحميل أصحاب الرصيد السالب');return}
   negativeCarryCandidates=j.rows||[];
   if(window.negativeCarryWeek)negativeCarryWeek.textContent='الأسبوع #'+(j.week?.display_week_no??j.week?.id??'—');
-  renderNegativeCarryCandidates();
 }
 
 async function loadNegativeCarryRemoved(){
@@ -608,7 +475,7 @@ function registrationDocsCell(x){const docs=[['identity','الهوية','🪪',x
 function renderRegistrations(){
  releaseRegistrationUrls();
  const rows=state.registrations||[],pending=rows.filter(x=>x.status==='pending'),history=rows.filter(x=>x.status!=='pending').slice(0,100);
- if(window.registrationBadge)registrationBadge.textContent=pending.length;
+ if(window.registrationBadge)registrationBadge.textContent=pending.length;syncNavBadges();
  if(window.registrationLinkText)registrationLinkText.textContent=location.origin+'/register';
  if(window.registrationPendingBody)registrationPendingBody.innerHTML=pending.map(x=>`<tr><td><b>#${x.id}</b></td><td><b>${esc(x.name)}</b><div class="reg-edit-note">تقدر تعدله قبل القبول</div></td><td dir="ltr">${esc(x.phone)}</td><td>${registrationDocsCell(x)}</td><td>${esc(x.note||'—')}</td><td>${dt(x.created_at)}</td><td><div class="reg-actions"><button class="btn" onclick="editRegistration(${x.id})">✏️ تعديل</button><button class="btn btn-primary" onclick="approveRegistration(${x.id})">✅ قبول</button><button class="btn btn-danger" onclick="rejectRegistration(${x.id})">❌ رفض</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">✅ ما في طلبات تسجيل جديدة</td></tr>';
  if(window.registrationHistoryBody)registrationHistoryBody.innerHTML=history.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td dir="ltr">${esc(x.phone)}</td><td>${x.status==='approved'?'<span class="badge ok">✅ مقبول</span>':'<span class="badge off">❌ مرفوض</span>'}</td><td>${esc(x.admin_note||'—')}</td><td>${dt(x.reviewed_at||x.updated_at)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا يوجد سجل بعد</td></tr>';
@@ -648,12 +515,12 @@ function renderOldBalances(){
 }
 async function loadOldBalances(){const j=await api('/api/admin/weekly/old-balances');if(j.ok){state.oldBalances={rows:j.rows||[],total:Number(j.total||0),count:Number(j.count||0),captains:Number(j.captains||0)};renderOldBalances();tell(j.count?`🔄 ${j.count} رصيد قديم — ${money(j.total)} د.أ`:'✅ لا توجد أرصدة قديمة')}else tell('❌ تعذر تحميل الأرصدة القديمة')}
 
-function renderArchive(){archiveBody.innerHTML=state.archive.map(w=>`<tr><td><b>#${w.display_week_no??w.id}</b></td><td>${dt(w.starts_at)}</td><td>${dt(w.closed_at)}</td><td>${money(w.floor_total)}</td><td class="money plus">${money(w.to_captains)}</td><td class="money minus">${money(w.from_captains)}</td><td>${w.pending?`<span class="badge wait">${w.pending}</span>`:'<span class="badge ok">0</span>'}</td><td><button class="btn" onclick="openWeek(${Number(w.id)})">فتح</button> <button class="btn btn-danger" onclick="trashWeek(${Number(w.id)})">🗑️ للسلة</button> <button class="btn btn-danger" style="background:#ad0000!important;color:#fff!important" onclick="permanentlyDeleteWeek(${Number(w.id)})">⛔ حذف نهائي</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">لا يوجد أسابيع مقفلة بعد</td></tr>'}
-async function loadTrash(){const j=await api('/api/admin/weekly/trash');if(j.ok){trashBody.innerHTML=(j.rows||[]).map(w=>`<tr><td><b>#${Number(w.id)}</b></td><td>${dt(w.starts_at)}</td><td>${dt(w.closed_at)}</td><td>${dt(w.trashed_at)}</td><td><button class="btn btn-primary" onclick="restoreWeek(${Number(w.id)})">♻️ استرجاع</button> <button class="btn btn-danger" style="background:#ad0000!important;color:#fff!important" onclick="permanentlyDeleteWeek(${Number(w.id)})">⛔ حذف نهائي</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">السلة فارغة</td></tr>'}else tell('❌ تعذر تحميل السلة')}
-async function trashWeek(id){if(!confirm(`نقل الأسبوع #${id} إلى سلة المحذوفات؟\\nلن تُحذف أي أرصدة أو حوالات.`))return;const j=await api('/api/admin/weekly/'+id+'/trash',{method:'POST',body:'{}'});if(j.ok){tell('🗑️ تم النقل للسلة');await loadArchive();await loadTrash()}else tell('❌ '+(j.error||'تعذر النقل'))}
+function renderArchive(){archiveBody.innerHTML=state.archive.map(w=>`<tr><td><b>#${w.display_week_no??w.id}</b></td><td>${dt(w.starts_at)}</td><td>${dt(w.closed_at)}</td><td>${money(w.floor_total)}</td><td class="money plus">${money(w.to_captains)}</td><td class="money minus">${money(w.from_captains)}</td><td>${w.pending?`<span class="badge wait">${w.pending}</span>`:'<span class="badge ok">0</span>'}</td><td><button class="btn" onclick="openWeek(${Number(w.id)})">فتح</button> <button class="btn btn-danger" onclick="trashWeek(${Number(w.id)})">🗑️ للسلة</button> <button class="btn btn-danger" onclick="permanentlyDeleteWeek(${Number(w.id)})">⛔ حذف نهائي</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">لا يوجد أسابيع مقفلة بعد</td></tr>'}
+async function loadTrash(){const j=await api('/api/admin/weekly/trash');if(j.ok){trashBody.innerHTML=(j.rows||[]).map(w=>`<tr><td><b>#${Number(w.display_week_no??w.id)}</b></td><td>${dt(w.starts_at)}</td><td>${dt(w.closed_at)}</td><td>${dt(w.trashed_at)}</td><td><button class="btn btn-primary" onclick="restoreWeek(${Number(w.id)})">♻️ استرجاع</button> <button class="btn btn-danger" onclick="permanentlyDeleteWeek(${Number(w.id)})">⛔ حذف نهائي</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">السلة فارغة</td></tr>'}else tell('❌ تعذر تحميل السلة')}
+async function trashWeek(id){const wn=state.archive.find(w=>Number(w.id)===Number(id))?.display_week_no??id;if(!confirm(`نقل الأسبوع #${wn} إلى سلة المحذوفات؟\nلن تُحذف أي أرصدة أو حوالات.`))return;const j=await api('/api/admin/weekly/'+id+'/trash',{method:'POST',body:'{}'});if(j.ok){tell('🗑️ تم النقل للسلة');await loadArchive();await loadTrash()}else tell('❌ '+(j.error||'تعذر النقل'))}
 async function permanentlyDeleteWeek(id){
  const verification='DELETE WEEK #'+id;
- if(!confirm('حذف الأسبوع #'+id+' نهائياً؟\nسيختفي الأسبوع وحركاته ويعاد حساب الأرصدة، ولا يمكن استرجاعه من السلة.'))return;
+ if(!confirm('حذف الأسبوع #'+(state.archive.find(w=>Number(w.id)===Number(id))?.display_week_no??id)+' نهائياً؟\nسيختفي الأسبوع وحركاته ويعاد حساب الأرصدة، ولا يمكن استرجاعه من السلة.'))return;
  const typed=prompt('للتأكيد اكتب النص التالي كما هو:\n'+verification);
  if(typed!==verification){tell('تم إلغاء الحذف: التأكيد غير مطابق');return;}
  const j=await api('/api/admin/weekly/'+id+'/permanent',{method:'DELETE',body:JSON.stringify({confirmation:typed})});
@@ -669,7 +536,7 @@ function renderAuthorized(){authList.innerHTML=state.authorized.map(x=>`<div cla
 function renderManualMovements(){if(window.manualMovBody)manualMovBody.innerHTML=(state.manualMovements||[]).map(x=>`<tr><td>${esc(x.name||x.captain_phone)}</td><td>${x.direction==='production'?'<span class="badge ok">إنتاج +</span>':'<span class="badge off">استهلاك +</span>'}</td><td><b>${Number(x.order_count||Math.round(Number(x.amount||0)/0.25))}</b></td><td>${money(x.amount)} د.أ</td><td>${esc(x.note||'')}</td><td>${dt(x.created_at)}</td><td><button class="btn btn-danger" onclick="deleteManualMovement(${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">لا توجد حركات يدوية</td></tr>'}
 function renderBalanceCorrections(){if(window.balanceCorrBody)balanceCorrBody.innerHTML=(state.balanceCorrections||[]).map(x=>`<tr><td>${esc(x.name||x.captain_phone)}</td><td>${money(x.previous_net)}</td><td>${money(x.target_net)}</td><td>${money(x.delta)}</td><td>${esc(x.note||'')}</td><td>${dt(x.created_at)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد تصحيحات أرصدة</td></tr>'}
 async function deleteManualMovement(id){if(!confirm('حذف الحركة اليدوية؟'))return;const j=await api('/api/admin/weekly/manual-movement/'+id,{method:'DELETE',body:'{}'});if(j.ok){tell('🗑️ تم حذف الحركة');loadAll()}else tell('❌ '+(j.error||'فشل'))}
-function renderAdjustments(){adjustBody.innerHTML=state.adjustments.map(x=>`<tr><td>${esc(x.name||x.captain_phone)}</td><td>${x.direction==='production'?'<span class="badge ok">إنتاج +</span>':'<span class="badge off">استهلاك +</span>'}</td><td>${money(x.amount)}</td><td>${esc(x.note)}</td><td>${dt(x.created_at)}</td><td><button class="btn btn-danger" onclick="deleteAdjustment(${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا يوجد تصحيحات</td></tr>'}
+function renderAdjustments(){if(window.adjustPanel)adjustPanel.hidden=!state.adjustments.length;adjustBody.innerHTML=state.adjustments.map(x=>`<tr><td>${esc(x.name||x.captain_phone)}</td><td>${x.direction==='production'?'<span class="badge ok">إنتاج +</span>':'<span class="badge off">استهلاك +</span>'}</td><td>${money(x.amount)}</td><td>${esc(x.note)}</td><td>${dt(x.created_at)}</td><td><button class="btn btn-danger" onclick="deleteAdjustment(${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا يوجد تصحيحات</td></tr>'}
 
 async function applyFloor(){if(state.week?.floor_applied_at)return tell('الأرضية مضافة مسبقاً ✅');if(!confirm(`إضافة أرضية 0.50 د.أ على الكباتن المتفاعلين خلال الأسبوع فقط؟\nغير المتفاعلين لن ينزل عليهم شيء.`))return;const j=await api('/api/admin/weekly/floor',{method:'POST',body:JSON.stringify({amount:.50,expected_week_id:state.week?.id})});if(j.ok){tell(`✅ انضافت الأرضية على ${j.count} كابتن`);loadAll()}else tell(j.error==='FLOOR_ALREADY_APPLIED'?'الأرضية مضافة مسبقاً':'❌ '+(j.message||j.error||'فشل'))}
 async function completeFloor(){if(!confirm('الأسبوع المفتوح #'+(state.week?.display_week_no??state.week?.id)+' — فحص المتفاعلين خلال الأسبوع وإضافة الأرضية فقط لمن الأرضية ناقصة عنده؟\nلن تتكرر الأرضية على أي كابتن موجودة عنده مسبقاً.'))return;const j=await api('/api/admin/weekly/floor/complete',{method:'POST',body:JSON.stringify({expected_week_id:state.week?.id})});if(j.ok){tell(j.added?`✅ تم استكمال الأرضية لـ ${j.added} كابتن — بدون تكرار`:`✅ الفحص مكتمل — ما في أرضيات ناقصة`);loadAll()}else tell('❌ '+(j.message||j.error||'فشل استكمال الأرضيات'))}
@@ -695,8 +562,6 @@ async function confirmInactiveFloorRefund(weekId){
 }
 function previewClose(){let t=state.totals;showModal('👁️ معاينة التسكير الأسبوعي',`<div class="stats"><div class="stat"><span>الإنتاج</span><b>${money(t.production)}</b></div><div class="stat"><span>الاستهلاك</span><b>${money(t.consumption)}</b></div><div class="stat"><span>الأرضيات</span><b>${money(t.floor)}</b></div><div class="stat"><span>رصيد قديم داخل الحسبة الحالية</span><b class="money minus">${money(t.oldBalance)}</b></div><div class="stat"><span>للكباتن</span><b class="money plus">${money(t.toCaptains)}</b></div><div class="stat"><span>على الكباتن</span><b class="money minus">${money(t.fromCaptains)}</b></div></div><div class="callout">المعاينة لا تغيّر أي شيء. الرصيد القديم داخل بالحسبة. عند الإغلاق، أي مبلغ يظل على الكابتن يظهر في الأسبوع الجديد كرصد قديم إلى أن تتم تسويته.</div>`)}
 async function closeWeek(){const msg=`هل أنت متأكد من إغلاق الأسبوع؟\n\nللكباتن: ${money(state.totals.toCaptains)} د.أ\nعلى الكباتن: ${money(state.totals.fromCaptains)} د.أ\nرصيد قديم داخل الحسبة: ${money(state.totals.oldBalance)} د.أ\nالأرضيات: ${money(state.totals.floor)} د.أ\n\nبعدها يبدأ أسبوع جديد، وأي رصيد يبقى على الكابتن يظهر فيه كرصد قديم.`;if(!confirm(msg))return;const j=await api('/api/admin/weekly/close',{method:'POST',body:JSON.stringify({expected_week_id:state.week?.id})});if(j.ok){tell(`🔒 تم إغلاق الأسبوع #${j.closed_week_id} — تم ترحيل ${j.old_balances_carried||0} رصيد قديم`);loadAll();loadArchive()}else tell('❌ '+(j.error||'فشل التسكير'))}
-function openAdjustment(){const opts=state.captains.map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} — ${esc(c.phone)}</option>`).join('');showModal('✏️ تصحيح الأسبوع الحالي',`<div class="form-grid"><select id="adjPhone" class="select">${opts}</select><select id="adjDir" class="select"><option value="production">زيادة إنتاج</option><option value="consumption">زيادة استهلاك</option></select><input id="adjAmount" class="input" type="number" step="0.25" min="0.01" placeholder="القيمة"><input id="adjNote" class="input" placeholder="سبب التصحيح"><button class="btn btn-primary wide" onclick="saveAdjustment()">حفظ التصحيح</button></div>`)}
-async function saveAdjustment(){const j=await api('/api/admin/weekly/adjustments',{method:'POST',body:JSON.stringify({phone:adjPhone.value,direction:adjDir.value,amount:Number(adjAmount.value),note:adjNote.value})});if(j.ok){hideModal();tell('✅ تم حفظ التصحيح');loadAll()}else tell('❌ '+(j.error||'فشل'))}
 async function deleteAdjustment(id){if(!confirm('حذف هذا التصحيح؟'))return;const j=await api('/api/admin/weekly/adjustments/'+id,{method:'DELETE'});if(j.ok){tell('تم الحذف');loadAll()}}
 
 async function refreshWhatsappNames(){
@@ -744,10 +609,9 @@ async function saveNewGroup(){
  if(!/^[0-9]+@g[.]us$/.test(id)){tell('❌ أدخل Group ID صحيح ينتهي بـ @g.us');return}
  if(!name){tell('❌ أدخل اسم القروب');return}
  const j=await api('/api/admin/groups',{method:'POST',body:JSON.stringify({group_id:id,name,active:true,auto_register_members:false})});
- if(j.ok){tell('✅ تم اعتماد القروب — الجرد التلقائي ما زال متوقفًا');await loadGroups();document.querySelectorAll('.modal').forEach(x=>x.classList.add('hidden'))}
+ if(j.ok){tell('✅ تم اعتماد القروب — الجرد التلقائي ما زال متوقفًا');hideModal();await loadGroups()}
  else tell('❌ '+(j.error||j.message||'فشل إضافة القروب'));
 }
-async function activateGroup(id,name){const j=await api('/api/admin/groups',{method:'POST',body:JSON.stringify({group_id:id,name,active:true})});if(j.ok){tell('✅ تم تفعيل القروب');loadGroups()}}
 
 async function toggleGroup(id,active,name='قروب'){
  if(!confirm(active?'تشغيل هذا القروب؟':'إيقاف هذا القروب؟ لن يدخل في فحص الأعضاء.'))return;
@@ -763,14 +627,14 @@ async function toggleGroupSource(id,auto){
  else if(j.error==='LAST_AUTO_REGISTER_GROUP')tell('⚠️ لازم يظل عندك قروب مصدر تسجيل واحد على الأقل');
  else tell('❌ '+(j.error||'فشل التعديل'))
 }
-function renderUnknown(){if(!window.unknownBody)return;unknownBadge.textContent=state.unregistered.length;legacyWarning.innerHTML=state.legacyUnknown?`<div class="callout dangerbox">⚠️ يوجد <b>${state.legacyUnknown}</b> طلب قديم محسوب وفيه طرف غير مسجل. اضغط «تصحيح الحركات القديمة الناقصة» حتى يتوقف الحساب لطرف واحد ويصير معلق لحين تسجيل الرقم.</div>`:'<span class="badge ok">✅ ما في حركات قديمة ناقصة</span>';unknownBody.innerHTML=state.unregistered.map(x=>`<tr><td><b>${esc(x.name||'غير معروف')}</b></td><td dir="ltr">${esc(x.phone)}</td><td>${x.occurrences}</td><td>${x.producer_count}</td><td>${x.consumer_count}</td><td>${money(Number(x.production_value||0)+Number(x.consumption_value||0))}</td><td>${x.pending_count}</td><td>${dt(x.last_seen)}</td><td><button class="btn btn-primary" onclick='registerUnknown(${JSON.stringify(x.phone)},${JSON.stringify(x.name||'')})'>➕ تسجيل</button> <button class="btn" onclick='linkUnknown(${JSON.stringify(x.phone)})'>🔗 ربط</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">✅ ما في أرقام غير مسجلة</td></tr>'}
+function renderUnknown(){if(!window.unknownBody)return;unknownBadge.textContent=state.unregistered.length;syncNavBadges();legacyWarning.innerHTML=state.legacyUnknown?`<div class="callout dangerbox">⚠️ يوجد <b>${state.legacyUnknown}</b> طلب قديم محسوب وفيه طرف غير مسجل. اضغط «تصحيح الحركات القديمة الناقصة» حتى يتوقف الحساب لطرف واحد ويصير معلق لحين تسجيل الرقم.</div>`:'<span class="badge ok">✅ ما في حركات قديمة ناقصة</span>';unknownBody.innerHTML=state.unregistered.map(x=>`<tr><td><b>${esc(x.name||'غير معروف')}</b></td><td dir="ltr">${esc(x.phone)}</td><td>${x.occurrences}</td><td>${x.producer_count}</td><td>${x.consumer_count}</td><td>${money(Number(x.production_value||0)+Number(x.consumption_value||0))}</td><td>${x.pending_count}</td><td>${dt(x.last_seen)}</td><td><button class="btn btn-primary" onclick='registerUnknown(${JSON.stringify(x.phone)},${JSON.stringify(x.name||'')})'>➕ تسجيل</button> <button class="btn" onclick='linkUnknown(${JSON.stringify(x.phone)})'>🔗 ربط</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">✅ ما في أرقام غير مسجلة</td></tr>'}
 async function loadUnregistered(){const j=await api('/api/admin/unregistered');if(j.ok){state.unregistered=j.rows||[];state.legacyUnknown=j.legacy_active||0;renderUnknown()}}
 function registerUnknown(phone,name){showModal('➕ تسجيل الرقم',`<div class="form-grid"><input id="unknownName" class="input" value="${esc(name||'')}" placeholder="اسم الكابتن"><input class="input" value="${esc(phone)}" disabled><button class="btn btn-primary wide" onclick='confirmRegisterUnknown(${JSON.stringify(phone)})'>تسجيل ومعالجة الحركات المعلقة</button></div>`)}
 async function confirmRegisterUnknown(phone){const j=await api('/api/admin/unregistered/'+encodeURIComponent(phone)+'/register',{method:'POST',body:JSON.stringify({name:unknownName.value.trim()||phone})});if(j.ok){hideModal();tell(`✅ تم التسجيل ومعالجة ${j.reconciled||0} حركة`);loadAll()}else if(j.error==='PHONE_EXISTS')tell('❌ الرقم مسجل مسبقاً');else if(j.error==='NAME_EXISTS')tell(`❌ الاسم مسجل مسبقاً${j.captain?.phone?' على '+j.captain.phone:''}`);else tell('❌ '+(j.error||'فشل التسجيل'))}
 function linkUnknown(phone){const opts=state.captains.slice().sort(captainSort).map(c=>`<option value="${esc(c.phone)}">${esc(c.name)} — ${esc(c.phone)}</option>`).join('');showModal('🔗 ربط الرقم بكابتن موجود',`<select id="linkTarget" class="select">${opts}</select><button class="btn btn-primary" style="width:100%;margin-top:10px" onclick='confirmLinkUnknown(${JSON.stringify(phone)})'>ربط ومعالجة</button>`)}
 async function confirmLinkUnknown(phone){const j=await api('/api/admin/unregistered/'+encodeURIComponent(phone)+'/link',{method:'POST',body:JSON.stringify({target_phone:linkTarget.value})});if(j.ok){hideModal();tell(`✅ تم الربط ومعالجة ${j.reconciled||0} حركة`);loadAll()}else tell('❌ '+(j.error||'فشل الربط'))}
 async function repairLegacyUnknown(){if(!confirm('سيتم إلغاء أثر الحركات القديمة التي انحسبت لطرف مسجل بينما الطرف الثاني غير مسجل، وتتحول لمعلقة لحين تسجيل الرقم. متابعة؟'))return;const j=await api('/api/admin/integrity/repair-unregistered',{method:'POST',body:'{}'});if(j.ok){tell(`🛡️ تم تصحيح ${j.repaired} طلب`);loadAll()}else tell('❌ '+(j.error||'فشل التصحيح'))}
-async function cleanupWaiting(){const j=await api('/api/admin/cleanup/waiting',{method:'POST',body:'{}'});if(j.ok)tell(`🧹 تم حذف ${j.deleted} طلب انتظار قديم`);else tell('❌ فشل التنظيف')}
+async function cleanupWaiting(){if(!confirm('حذف طلبات الانتظار الأقدم من 24 ساعة نهائياً؟'))return;const j=await api('/api/admin/cleanup/waiting',{method:'POST',body:'{}'});if(j.ok)tell(`🧹 تم حذف ${j.deleted} طلب انتظار قديم`);else tell('❌ فشل التنظيف')}
 
 
 async function repairGroupPhones(){
@@ -814,12 +678,12 @@ async function openCaptainAccess(phone){
  const d=j.data,details=d.payment_details||{};
  const pwBox=d.password_readable!==false
   ? `<div class="callout wide"><b>كلمة السر الحالية</b><div style="font-size:24px;font-weight:950;margin-top:8px" dir="ltr">${esc(d.password||'')}</div><div class="muted" style="margin-top:5px">${d.onboarding_completed?'✅ الحساب مجهز':'🟠 أول دخول غير مكتمل'} — آخر دخول: ${dt(d.last_login_at)}</div></div>`
-  : `<div class="callout wide" style="border-color:#7a3f26;background:#21120d"><b>⚠️ كلمة السر الحالية غير قابلة للقراءة</b><div class="muted" style="margin-top:7px">غالباً بيانات التشفير القديمة لهذا الكابتن تالفة أو من مفتاح سابق. تقدر تصلحها فوراً من الأزرار تحت بدون حذف الكابتن أو حساباته.</div></div>`;
+  : `<div class="callout wide" dangerbox><b>⚠️ كلمة السر الحالية غير قابلة للقراءة</b><div class="muted" style="margin-top:7px">غالباً بيانات التشفير القديمة لهذا الكابتن تالفة أو من مفتاح سابق. تقدر تصلحها فوراً من الأزرار تحت بدون حذف الكابتن أو حساباته.</div></div>`;
  showModal('🔐 كلمة سر الكابتن — '+esc(d.name),`<div class="form-grid">
   ${pwBox}
   <div class="callout wide"><b>💰 طريقة التحويل: ${esc(payLabel(d.payment_method))}</b><div style="margin-top:7px">${Object.entries(details).map(([k,v])=>`${esc(k)}: <b>${esc(v)}</b>`).join('<br>')||'لا توجد بيانات تحويل بعد'}</div></div>
-  <div class="wide" style="padding:12px;border:1px solid #263341;border-radius:14px;background:#0b1219"><b>✏️ تغيير كلمة السر يدويًا</b><div class="muted" style="margin:5px 0 10px">اكتب كلمة سر جديدة من 6 خانات أو أكثر.</div><input id="customCaptainPw" class="input" type="text" autocomplete="off" placeholder="كلمة السر الجديدة"><button class="btn btn-primary" style="width:100%;margin-top:9px" onclick='changeCaptainPassword(${JSON.stringify(d.phone)})'>💾 حفظ كلمة السر الجديدة</button></div>
-  <div class="wide" style="padding:12px;border:1px solid #5b4214;border-radius:14px;background:#1a1309"><b>↩️ إرجاع كلمة السر للأصل</b><div class="muted" style="margin:5px 0 10px">ترجع إلى <b dir="ltr">123456</b>، وتنتهي كل جلسات الكابتن الحالية، وعند دخوله سيُطلب منه اختيار كلمة سر جديدة من جديد.</div><button class="btn btn-danger" style="width:100%" onclick='restoreCaptainPassword(${JSON.stringify(d.phone)})'>↩️ إرجاع إلى 123456</button></div>
+  <div class="wide" class="card"><b>✏️ تغيير كلمة السر يدويًا</b><div class="muted" style="margin:5px 0 10px">اكتب كلمة سر جديدة من 6 خانات أو أكثر.</div><input id="customCaptainPw" class="input" type="text" autocomplete="off" placeholder="كلمة السر الجديدة"><button class="btn btn-primary" style="width:100%;margin-top:9px" onclick='changeCaptainPassword(${JSON.stringify(d.phone)})'>💾 حفظ كلمة السر الجديدة</button></div>
+  <div class="wide" class="card danger-zone"><b>↩️ إرجاع كلمة السر للأصل</b><div class="muted" style="margin:5px 0 10px">ترجع إلى <b dir="ltr">123456</b>، وتنتهي كل جلسات الكابتن الحالية، وعند دخوله سيُطلب منه اختيار كلمة سر جديدة من جديد.</div><button class="btn btn-danger" style="width:100%" onclick='restoreCaptainPassword(${JSON.stringify(d.phone)})'>↩️ إرجاع إلى 123456</button></div>
  </div>`)
 }
 async function changeCaptainPassword(phone){
@@ -835,7 +699,7 @@ async function restoreCaptainPassword(phone){
  const j=await api('/api/admin/captains/'+encodeURIComponent(phone)+'/reset-password',{method:'POST',body:JSON.stringify({password:'123456'})});
  if(j.ok){tell('✅ رجعت كلمة السر إلى 123456');await openCaptainAccess(phone);loadAll()}else tell('❌ '+(j.error||'فشل إرجاع كلمة السر'))
 }
-function renderObjections(){if(!window.objectionsBody)return;objectionsBody.innerHTML=(state.objections||[]).map(o=>`<tr><td>#${o.id}</td><td><b>${esc(o.captain_name||o.captain_phone)}</b><div class="muted" dir="ltr">${esc(o.captain_phone)}</div></td><td style="white-space:normal;max-width:420px">${esc(o.reason)}</td><td>${o.status==='resolved'?'<span class="badge ok">تم الحل</span>':o.status==='rejected'?'<span class="badge off">مرفوض</span>':o.status==='reviewing'?'<span class="badge wait">قيد المراجعة</span>':'<span class="badge info">مفتوح</span>'}</td><td>${dt(o.created_at)}</td><td><button class="btn" onclick="reviewObjection(${o.id})">فتح</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد اعتراضات</td></tr>'}
+function renderObjections(){if(window.objectionBadge)objectionBadge.textContent=(state.objections||[]).filter(o=>['open','reviewing'].includes(o.status)).length;syncNavBadges();if(!window.objectionsBody)return;objectionsBody.innerHTML=(state.objections||[]).map(o=>`<tr><td>#${o.id}</td><td><b>${esc(o.captain_name||o.captain_phone)}</b><div class="muted" dir="ltr">${esc(o.captain_phone)}</div></td><td style="white-space:normal;max-width:420px">${esc(o.reason)}</td><td>${o.status==='resolved'?'<span class="badge ok">تم الحل</span>':o.status==='rejected'?'<span class="badge off">مرفوض</span>':o.status==='reviewing'?'<span class="badge wait">قيد المراجعة</span>':'<span class="badge info">مفتوح</span>'}</td><td>${dt(o.created_at)}</td><td><button class="btn" onclick="reviewObjection(${o.id})">فتح</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد اعتراضات</td></tr>'}
 async function loadObjections(){const j=await api('/api/admin/objections');if(j.ok){state.objections=j.rows||[];renderObjections()}}
 function reviewObjection(id){const o=state.objections.find(x=>Number(x.id)===Number(id));if(!o)return;showModal('⚠️ اعتراض #'+id,`<div class="callout"><b>${esc(o.captain_name||o.captain_phone)}</b><br>${esc(o.reason)}</div><div class="form-grid" style="margin-top:10px"><select id="objStatus" class="select"><option value="open" ${o.status==='open'?'selected':''}>مفتوح</option><option value="reviewing" ${o.status==='reviewing'?'selected':''}>قيد المراجعة</option><option value="resolved" ${o.status==='resolved'?'selected':''}>تم الحل</option><option value="rejected" ${o.status==='rejected'?'selected':''}>مرفوض</option></select><input id="objNote" class="input" value="${esc(o.admin_note||'')}" placeholder="رد / ملاحظة الإدارة"><button class="btn btn-primary wide" onclick="saveObjection(${id})">حفظ وإرسال الحالة للكابتن</button></div>`)}
 async function saveObjection(id){const j=await api('/api/admin/objections/'+id,{method:'PATCH',body:JSON.stringify({status:objStatus.value,admin_note:objNote.value})});if(j.ok){hideModal();tell('✅ تم تحديث الاعتراض');loadObjections()}else tell('❌ فشل التحديث')}
@@ -1016,6 +880,16 @@ function copyArchiveSettlements(type){
  else showManualCliqCopy(value);
 }
 
+function copySettlementTransfer(value,label='CliQ'){
+ const alias=String(value||'').trim();
+ if(!alias)return tell('⚠️ معرف CliQ غير مسجل');
+ // Use a synchronous copy attempt inside the original tap on iOS Safari.
+ if(copyPlainTextForMobile(alias)){tell('📋 تم نسخ '+label+': '+alias);return;}
+ if(navigator.clipboard?.writeText){
+  navigator.clipboard.writeText(alias).then(()=>tell('📋 تم نسخ '+label+': '+alias))
+    .catch(()=>showManualCliqCopy(alias));
+ }else showManualCliqCopy(alias);
+}
 async function openWeek(id){
  openedWeekId=Number(id);releaseProofUrls();
  const j=await api('/api/admin/weekly/'+id+'/settlements?_='+Date.now());
@@ -1028,21 +902,20 @@ async function openWeek(id){
  const historicalPendingFrom=allPendingFrom.filter(s=>!(Number(s.consumption||0)-Number(s.production||0)>0.0001));
  window.__weeklyTo=pendingTo;
  window.__weeklyFrom=pendingFrom;
- window.__weeklyProducers=pendingTo;
  const completed=rows.filter(s=>String(s.status)==='settled').sort(archiveSort);
  const carried=rows.filter(s=>String(s.status)==='carried_forward').sort(archiveSort);
  const sumTo=pendingTo.reduce((a,s)=>a+Number(s.net||0),0);
  const sumFrom=pendingFrom.reduce((a,s)=>a+Math.abs(Number(s.net||0)),0);
 
  function proofThumb(s,direction,label){
-  return `<div style="display:grid;gap:7px;min-width:132px"><img data-proof-id="${s.id}" data-proof-dir="${direction}" alt="${esc(label)}" style="width:122px;height:80px;object-fit:cover;border-radius:10px;border:1px solid #3a4652;background:#0b1117;cursor:pointer" onclick="viewProof(${s.id},'${direction}')"><button class="btn" onclick="viewProof(${s.id},'${direction}')">🖼️ عرض صورة الحوالة</button></div>`;
+  return `<div class="proof-thumb"><img data-proof-id="${s.id}" data-proof-dir="${direction}" alt="${esc(label)}" onclick="viewProof(${s.id},'${direction}')"><button class="btn" onclick="viewProof(${s.id},'${direction}')">🖼️ عرض صورة الحوالة</button></div>`;
  }
  function settlementAction(s){
   const n=Number(s.net),st=String(s.status||'');
   if(st==='carried_forward')return '<span class="badge info">🔄 مرحّل للأسبوع التالي</span>';
   if(n>0){
    const proof=s.admin_proof?proofThumb(s,'admin_to_captain','صورة حوالة الإدارة للكابتن'):'';
-   return `<div style="display:grid;gap:8px">${proof}<label class="btn btn-primary">${s.admin_proof?'🔄 تغيير الحوالة':'📤 رفع حوالة له'}<input type="file" accept="image/*" hidden onchange="uploadAdminProof(${s.id},this)"></label><button class="btn btn-green" onclick="markTransferred(${s.id},this)">✅ تم التحويل</button>${s.admin_proof?'<span class="badge wait">⏳ بانتظار الكابتن يضغط تم الوصول — أو أكّد التحويل يدويًا</span>':''}</div>`;
+   return `<div style="display:grid;gap:8px">${proof}<label class="btn btn-primary upload-btn">${s.admin_proof?'🔄 تغيير الحوالة':'📤 رفع حوالة له'}<input type="file" accept="image/*" hidden onchange="uploadAdminProof(${s.id},this)"></label><button class="btn btn-green" onclick="markTransferred(${s.id},this)">✅ تم التحويل</button>${s.admin_proof?'<span class="badge wait">⏳ بانتظار الكابتن يضغط تم الوصول — أو أكّد التحويل يدويًا</span>':''}</div>`;
   }
   if(n<0){
    const proof=s.captain_proof?proofThumb(s,'captain_to_admin','صورة حوالة الكابتن'):'';
@@ -1050,32 +923,6 @@ async function openWeek(id){
    return `<div style="display:grid;gap:8px">${proofState}<button class="btn btn-green" onclick="markReceived(${s.id},this)">✅ تم الاستلام ونقله للمنتهية</button></div>`;
   }
   return '<span class="badge ok">✅ مسدد</span>';
- }
- function copySettlementTransfer(value,label='CliQ'){
-  const alias=String(value||'').trim();
-  if(!alias)return tell('⚠️ معرف CliQ غير مسجل');
-  // Use a synchronous copy attempt inside the original tap on iOS Safari.
-  if(copyPlainTextForMobile(alias)){tell('📋 تم نسخ '+label+': '+alias);return;}
-  if(navigator.clipboard?.writeText){
-   navigator.clipboard.writeText(alias).then(()=>tell('📋 تم نسخ '+label+': '+alias))
-     .catch(()=>showManualCliqCopy(alias));
-  }else showManualCliqCopy(alias);
- }
- async function copyAllProducers(){
-  const list=Array.isArray(window.__weeklyProducers)?window.__weeklyProducers:[];
-  if(!list.length)return tell('⚠️ لا يوجد منتجين قيد التسوية لنسخهم');
-  const lines=list.map((s,i)=>{
-    const d=s.payment_details||{};
-    const method=payLabel(String(s.payment_method||''));
-    const details=Object.values(d).map(v=>String(v||'').trim()).filter(Boolean).join(' — ');
-    const amount=money(Number(s.net||0));
-    return `${i+1}) ${s.captain_name||''} | ${s.captain_phone||''} | ${amount} د.أ | ${method}${details?': '+details:''}`;
-  });
-  const text=`🟢 المنتج — قيد التسوية
-عدد الكباتن: ${list.length}
-
-${lines.join('\n')}`;
-  try{await navigator.clipboard.writeText(text);tell(`📋 تم نسخ كل المنتج (${list.length} كابتن)`)}catch(_){prompt('انسخ قائمة المنتج:',text)}
  }
  function paymentCell(s){
   const d=s.payment_details||{};const method=String(s.payment_method||'');
@@ -1096,10 +943,9 @@ ${lines.join('\n')}`;
   const isTo=type==='to';
   const title=isTo?'🟢 الكباتن إلهم علينا — قيد التسوية':'🔴 الكباتن عليهم إلنا — قيد التحصيل';
   const total=list.reduce((a,s)=>a+Math.abs(Number(s.net||0)),0);
-  const accent=isTo?'#22c55e':'#ef4444';
-  if(!list.length)return `<div class="callout" style="margin-top:12px;border-color:${accent}55"><b style="color:${accent}">${title}</b><div class="muted" style="margin-top:6px">لا يوجد كباتن قيد الانتظار في هذه القائمة.</div></div>`;
+  if(!list.length)return `<div class="callout" style="margin-top:12px"><b>${title}</b><div class="muted" style="margin-top:6px">لا يوجد كباتن قيد الانتظار في هذه القائمة.</div></div>`;
   const copyAllBtn=`<button class="btn btn-primary" onclick="copyArchiveSettlements('${isTo?'to':'from'}')">📋 نسخ CliQ</button>`;
-  let h=`<div style="margin-top:16px;border:1px solid ${accent}55;border-radius:14px;overflow:hidden"><div style="padding:12px 14px;background:${accent}12;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><b style="font-size:16px;color:${accent}">${title}</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${copyAllBtn}<span class="badge">${list.length} كابتن</span> <b style="margin-right:8px">المتبقي: ${money(total)} د.أ</b></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>${isTo?'إله صافي':'عليه صافي'}</th><th>الإنتاج</th><th>الاستهلاك</th><th>الأرضية</th><th>رصيد قديم</th><th>الحالة</th><th>طريقة التحويل</th><th>التسوية</th></tr></thead><tbody>`;
+  let h=`<div class="settle-group ${isTo?'to':'from'}"><div class="settle-group-head"><b style="font-size:15px">${title}</b><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${copyAllBtn}<span class="badge">${list.length} كابتن</span> <b>المتبقي: ${money(total)} د.أ</b></div></div><div class="table"><table><thead><tr><th>الكابتن</th><th>${isTo?'إله صافي':'عليه صافي'}</th><th>الإنتاج</th><th>الاستهلاك</th><th>الأرضية</th><th>رصيد قديم</th><th>الحالة</th><th>طريقة التحويل</th><th>التسوية</th></tr></thead><tbody>`;
   h+=list.map(s=>{const n=Number(s.net);const due=isTo?n:Math.abs(n);return `<tr><td><b>${esc(s.captain_name)}</b><div class="muted" dir="ltr">${esc(s.captain_phone)}</div></td><td class="money ${isTo?'plus':'minus'}"><b>${money(due)}</b></td><td class="money plus">${money(s.production)}</td><td class="money minus">${money(s.consumption)}</td><td class="money floor">${money(s.floor_fee)}</td><td class="money minus">${money(s.old_balance)}</td><td>${settleBadge(s.status)}</td><td>${paymentCell(s)}</td><td>${settlementAction(s)}</td></tr>`}).join('');
   h+='</tbody></table></div></div>';
   return h;
@@ -1113,13 +959,13 @@ ${lines.join('\n')}`;
   return `<tr><td><b>${esc(s.captain_name)}</b><div class="muted" dir="ltr">${esc(s.captain_phone)}</div></td><td><span class="badge info">عليه ${money(Math.abs(n))}</span></td><td>${money(s.production)}</td><td>${money(s.consumption)}</td><td>${money(s.floor_fee)}</td><td>${money(s.old_balance)}</td><td><span class="badge info">🔄 تم دمجه في أسبوع أحدث</span></td></tr>`;
  }
 
- let html=`<div class="callout">اختر القائمة المطلوبة. عند «تم الاستلام» أو «تم التحويل» ينتقل الكابتن فورًا إلى «تمت التسوية». زر نسخ CliQ ينسخ المعرّفات المسجلة فقط.</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px" role="tablist"><button id="archiveSettlementTab-to" role="tab" class="btn" style="white-space:normal;min-height:58px;padding:8px" onclick="switchSettlementTab('to')">🟢 إلهم علينا <span class="badge">${pendingTo.length}</span></button><button id="archiveSettlementTab-from" role="tab" class="btn" style="white-space:normal;min-height:58px;padding:8px" onclick="switchSettlementTab('from')">🔴 عليهم إلنا <span class="badge">${pendingFrom.length}</span></button><button id="archiveSettlementTab-done" role="tab" class="btn" style="white-space:normal;min-height:58px;padding:8px" onclick="switchSettlementTab('done')">✅ تمت التسوية <span class="badge">${completed.length}</span></button></div>`;
- html+='<div style="margin-top:12px"><input id="archiveSettlementSearch" type="search" autocomplete="off" aria-label="البحث عن كابتن" placeholder="🔍 ابحث باسم الكابتن أو رقم الهاتف" oninput="filterArchiveSettlementCaptains(this.value)" style="width:100%;box-sizing:border-box"></div>';
+ let html=`<div class="callout">اختر القائمة المطلوبة. عند «تم الاستلام» أو «تم التحويل» ينتقل الكابتن فورًا إلى «تمت التسوية». زر نسخ CliQ ينسخ المعرّفات المسجلة فقط.</div><div class="settle-tabs" role="tablist"><button id="archiveSettlementTab-to" role="tab" class="btn" onclick="switchSettlementTab('to')">🟢 إلهم علينا <span class="badge">${pendingTo.length}</span></button><button id="archiveSettlementTab-from" role="tab" class="btn" onclick="switchSettlementTab('from')">🔴 عليهم إلنا <span class="badge">${pendingFrom.length}</span></button><button id="archiveSettlementTab-done" role="tab" class="btn" onclick="switchSettlementTab('done')">✅ تمت التسوية <span class="badge">${completed.length}</span></button></div>`;
+ html+='<div style="margin-top:12px"><input id="archiveSettlementSearch" class="input" type="search" autocomplete="off" aria-label="البحث عن كابتن" placeholder="🔍 ابحث باسم الكابتن أو رقم الهاتف" oninput="filterArchiveSettlementCaptains(this.value)" ></div>';
  html+='<div id="archiveSettlementPane-to" role="tabpanel">'+renderGroup(pendingTo,'to')+'</div>';
  html+='<div id="archiveSettlementPane-from" role="tabpanel" hidden>'+renderGroup(pendingFrom,'from')+(historicalPendingFrom.length?'<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">أرصدة مرحلة أو أرضية فقط — '+historicalPendingFrom.length+' (للمراجعة المحاسبية)</summary>'+renderGroup(historicalPendingFrom,'from').replace('📋 نسخ CliQ','📋 نسخ CliQ').replace(/<button class="btn btn-primary" onclick="copyArchiveSettlements\('from'\)">[^<]*<\/button>/,'')+'</details>':'')+'</div>';
  html+='<div id="archiveSettlementPane-done" role="tabpanel" hidden>';
- html+=`<div style="margin-top:16px;border:1px solid #22c55e55;border-radius:14px;overflow:hidden"><div style="padding:12px 14px;background:#22c55e10;display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="color:#86efac">✅ التسويات المنتهية</b><span class="badge ok">${completed.length} كابتن</span></div><div class="table"><table><thead><tr><th>الكابتن</th><th>النتيجة</th><th>الإنتاج</th><th>الاستهلاك</th><th>الأرضية</th><th>رصيد قديم</th><th>الحالة</th></tr></thead><tbody>${completed.map(completedRow).join('')||'<tr><td colspan="7" class="empty">لا توجد تسويات منتهية بعد</td></tr>'}</tbody></table></div></div>`;
- if(carried.length)html+=`<div style="margin-top:16px;border:1px solid #60a5fa55;border-radius:14px;overflow:hidden"><div style="padding:12px 14px;background:#60a5fa10;display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="color:#bec8d8">🔄 أرصدة تم ترحيلها ودمجها بأسبوع أحدث</b><span class="badge info">${carried.length} كابتن</span></div><div class="table"><table><thead><tr><th>الكابتن</th><th>الرصيد المرحّل</th><th>الإنتاج</th><th>الاستهلاك</th><th>الأرضية</th><th>رصيد قديم داخل الأسبوع</th><th>الحالة</th></tr></thead><tbody>${carried.map(carriedRow).join('')}</tbody></table></div></div>`;
+ html+=`<div class="settle-group done"><div class="settle-group-head"><b class="plus">✅ التسويات المنتهية</b><span class="badge ok">${completed.length} كابتن</span></div><div class="table"><table><thead><tr><th>الكابتن</th><th>النتيجة</th><th>الإنتاج</th><th>الاستهلاك</th><th>الأرضية</th><th>رصيد قديم</th><th>الحالة</th></tr></thead><tbody>${completed.map(completedRow).join('')||'<tr><td colspan="7" class="empty">لا توجد تسويات منتهية بعد</td></tr>'}</tbody></table></div></div>`;
+ if(carried.length)html+=`<div class="settle-group carried"><div class="settle-group-head"><b>🔄 أرصدة تم ترحيلها ودمجها بأسبوع أحدث</b><span class="badge info">${carried.length} كابتن</span></div><div class="table"><table><thead><tr><th>الكابتن</th><th>الرصيد المرحّل</th><th>الإنتاج</th><th>الاستهلاك</th><th>الأرضية</th><th>رصيد قديم داخل الأسبوع</th><th>الحالة</th></tr></thead><tbody>${carried.map(carriedRow).join('')}</tbody></table></div></div>`;
  html+='</div>';
  const wk=state.archive.find(x=>Number(x.id)===Number(id));
  if(wk)html+=`<div style="margin-top:14px"><button class="btn btn-danger" onclick="reopenWeek(${id})">🔄 إعادة فتح هذا الأسبوع</button><div class="muted" style="font-size:11px;margin-top:6px">مسموح فقط لآخر أسبوع مقفل وإذا الأسبوع الجديد ما عليه أي حركة.</div></div>`;
@@ -1128,17 +974,12 @@ ${lines.join('\n')}`;
  await hydrateProofThumbs();
 }
 async function reopenWeek(id){if(!confirm('إعادة فتح آخر أسبوع؟ هذا الإجراء لن يعمل إذا بدأ نشاط في الأسبوع الجديد.'))return;const j=await api('/api/admin/weekly/'+id+'/reopen',{method:'POST',body:'{}'});if(j.ok){hideModal();tell('✅ تم إعادة فتح الأسبوع');loadAll()}else tell(j.error==='NEW_WEEK_HAS_ACTIVITY'?'❌ لا يمكن: الأسبوع الجديد عليه حركات.':'❌ '+(j.error||'فشل'))}
+async function loadAnnouncements(){const j=await api('/api/admin/announcements');const box=window.announcementsList;if(!box)return;if(!j.ok){box.innerHTML='<div class="empty">تعذر تحميل الإعلانات</div>';return}box.innerHTML=(j.rows||[]).map(a=>`<div class="row"><div><b>${a.important?'📢 ':''}${esc(a.title)}</b><div class="muted" style="font-size:11px;margin-top:4px;white-space:pre-wrap">${esc(a.body)}</div><div class="muted" style="font-size:10px;margin-top:4px">${dt(a.created_at)}</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="badge ${a.active?'ok':'off'}">${a.active?'ظاهر':'مخفي'}</span><button class="btn ${a.active?'btn-danger':''}" onclick="toggleAnnouncement(${Number(a.id)},${!a.active})">${a.active?'إخفاء':'إظهار'}</button></div></div>`).join('')||'<div class="empty">لا توجد إعلانات بعد</div>'}
+async function createAnnouncement(){const title=anTitle.value.trim(),body=anBody.value.trim();if(!title||!body)return tell('اكتب عنوان ونص الإعلان');if(!confirm('نشر الإعلان لكل الكباتن؟'))return;const j=await api('/api/admin/announcements',{method:'POST',body:JSON.stringify({title,body,important:anImportant.checked})});if(j.ok){anTitle.value='';anBody.value='';anImportant.checked=false;tell('✅ تم نشر الإعلان');loadAnnouncements()}else tell('❌ '+(j.error||'فشل النشر'))}
+async function toggleAnnouncement(id,active){const j=await api('/api/admin/announcements/'+id,{method:'PATCH',body:JSON.stringify({active})});if(j.ok){tell(active?'✅ صار الإعلان ظاهر':'✅ تم إخفاء الإعلان');loadAnnouncements()}else tell('❌ فشل التحديث')}
 async function loadAudit(){const j=await api('/api/admin/audit');if(j.ok){state.audit=j.rows||[];auditBody.innerHTML=state.audit.map(x=>`<tr><td>${dt(x.created_at)}</td><td><b>${esc(x.action)}</b></td><td style="white-space:normal;max-width:600px"><code>${esc(JSON.stringify(x.details||{}))}</code></td></tr>`).join('')||'<tr><td colspan="3" class="empty">لا يوجد سجل</td></tr>'}}
 setTimeout(()=>{if(token)show()},0);
 </script>
-<div id="v324box" class="v324box"><button onclick="v324box.style.display='none'">✕ إغلاق</button><h2>📢 إعلان للكباتن</h2><input id="anTitle" placeholder="عنوان الإعلان"><textarea id="anBody" placeholder="نص الإعلان"></textarea><label><input id="anImportant" type="checkbox" style="width:auto"> إعلان مهم</label><button onclick="createAnnouncement()">نشر الإعلان</button></div><script>
-async function v324api(url,opt={}){const t=localStorage.getItem('amman_token')||'';const r=await fetch(url,{...opt,headers:{'content-type':'application/json',authorization:'Bearer '+t,...(opt.headers||{})}});return r.json().catch(()=>({ok:false}))}
-async function openV324(){v324box.style.display='block';}
-async function createAnnouncement(){const j=await v324api('/api/admin/announcements',{method:'POST',body:JSON.stringify({title:anTitle.value,body:anBody.value,important:anImportant.checked})});if(j.ok){alert('تم نشر الإعلان');anTitle.value='';anBody.value=''}else alert('فشل النشر')}
-</script>
-<footer class="amman-footer"><strong>AMMAN DELIVERY</strong> <span aria-hidden="true">•</span> نظام إدارة التوصيل والحسابات</footer>
-
-<script src="/assets/amman-admin-v6.js?v=643"></script>
 <script>
 // Admin-only export uses the existing admin token instead of an unauthenticated navigation.
 async function exportCaptainSheet(){
@@ -1152,25 +993,17 @@ async function exportCaptainSheet(){
  }catch(e){alert('فشل تصدير الكباتن: '+e.message);}
 }
 </script>
-
-<div id="amAdminInstallModal" class="am-admin-install-overlay" hidden role="dialog" aria-modal="true" aria-label="تعليمات تثبيت تطبيق الإدارة">
-  <div class="am-admin-install-dialog" dir="rtl">
-    <h3>📲 تثبيت تطبيق AMMAN DELIVERY — الإدارة</h3>
-    <p id="amAdminInstallHelp"></p>
-    <button type="button" class="btn btn-primary" data-am-install-close>تمام، فهمت</button>
-  </div>
-</div>
-<style>
-.am-admin-install-btn{background:#cf1515!important;color:#fff!important;border:1px solid #fa3535!important;white-space:nowrap;font-weight:800!important}
-.am-admin-install-btn[hidden],.am-admin-install-overlay[hidden]{display:none!important}
-.am-admin-install-overlay{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:18px}
-.am-admin-install-dialog{width:min(440px,100%);padding:24px;background:#000!important;border:1px solid #e32b2b!important;color:#fff;border-radius:19px;box-shadow:0 12px 40px #000}
-.am-admin-install-dialog h3{font-size:19px;margin:0 0 13px;color:#fff}
-.am-admin-install-dialog p{color:#fff;line-height:2;font-size:14px}
-.am-admin-install-dialog button{margin-top:14px}
-@media(max-width:700px){.top-actions{flex-wrap:wrap}.am-admin-install-btn{font-size:12px!important;padding:9px 12px!important}}
-</style>
-<script defer src="/assets/amman-admin-install.js?v=1"></script>
-<script defer src="/assets/amman-motion.js?v=2"></script>
-<script src="/assets/negative-weekly-admin.js?v=2"></script>
+<script>
+function uxNav(open){const a=document.getElementById('uxApp');if(!a)return;a.classList.toggle('nav-open',open===undefined?!a.classList.contains('nav-open'):!!open)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){uxNav(false);if(typeof hideModal==='function')hideModal()}});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')hideModal()});
+function uxPulse(k,cls,text){const el=document.querySelector('#uxPulse [data-k="'+k+'"]');if(!el)return;el.classList.remove('ok','warn','bad');if(cls)el.classList.add(cls);el.querySelector('b').textContent=text}
+async function uxRuntime(){if(!token)return;const j=await api('/api/admin/runtime-status');if(!j.ok){uxPulse('db','bad','Offline');uxPulse('worker','bad','?');return}uxPulse('db',j.db?'ok':'bad',j.db?'Online':'Offline');uxPulse('worker',j.worker?.running?'ok':'warn',j.worker?.running?'Running':'Waiting');uxPulse('whatsapp',j.whatsapp?.online?'ok':j.whatsapp?.configured?'warn':'bad',j.whatsapp?.online?'Online':j.whatsapp?.configured?(j.whatsapp.state||'Configured'):'Off');uxPulse('queue',Number(j.queue)>20?'warn':'ok',String(j.queue||0))}
+setInterval(()=>{if(token&&!document.hidden)uxRuntime()},60000);
+if(token)uxRuntime();
+if(window.AmmanFX)AmmanFX.count('#ovActive,#ovStopped,#ovProd,#ovCons,#ovFloor,#oldBalanceGrandTotal,#oldBalanceCount,#oldBalanceCaptains,#dailyOrders,#dailyProduction,#dailyConsumption,#dailyPending');
+</script>
+<script defer src="/assets/amman-admin-install.js?v=2"></script>
+<script src="/assets/negative-weekly-admin.js?v=3"></script>
+<script src="/assets/ui/amman-fx.js?v=1"></script>
 </body></html>

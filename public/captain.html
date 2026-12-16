@@ -2,411 +2,162 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050505"><title>AMMAN DELIVERY — بوابة الكابتن</title>
-<link rel="icon" type="image/x-icon" href="/assets/amman-logo.jpeg">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/amman-logo.jpeg">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/amman-logo.jpeg">
+<meta name="theme-color" content="#050505"><meta name="color-scheme" content="dark">
+<title>AMMAN DELIVERY — بوابة الكابتن</title>
+<link rel="icon" href="/assets/amman-logo.jpeg">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/amman-logo.jpeg">
-
-<style>
-:root{--bg:#07090c;--panel:#10161d;--panel2:#0b1016;--line:#222c37;--text:#f6f7f9;--muted:#91a0af;--orange:#f32c2c;--orange2:#f87f7f;--green:#39d98a;--red:#ff6666;--yellow:#f1c84b;--blue:#c9cdd6;--shadow:0 25px 70px #0007}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 20% -10%,rgba(239,69,87,.18),transparent 27%),linear-gradient(#07090c,#090d12);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh;overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}.muted{color:var(--muted)}.hidden{display:none!important}
-.input,.select,.textarea{width:100%;border:1px solid var(--line);background:#0b1016;color:#fff;border-radius:13px;padding:12px 13px;outline:none}.input,.select{height:49px}.textarea{min-height:100px;resize:vertical}.input:focus,.select:focus,.textarea:focus{border-color:#783442;box-shadow:0 0 0 3px #f4404011}.btn{border:1px solid #2b3540;background:#131a22;color:#edf3f7;border-radius:12px;padding:11px 14px;font-weight:900;transition:.18s transform,.18s border,.18s filter}.btn:active{transform:scale(.97)}.btn-primary{background:linear-gradient(135deg,var(--orange),var(--orange2));border:0;color:#111}.btn-green{background:#10271e;border-color:#1f6042;color:#8df0ba}.btn-danger{background:#2a1517;border-color:#5d272a;color:#ffaaaa}.btn-blue{background:#102236;border-color:#626a7b;color:#bec8d8}.btn:disabled{opacity:.45;cursor:not-allowed}
-/* AMMAN DELIVERY V5 motion is defined in /assets/amman-captain.css */
-.sound-toggle{position:fixed;top:16px;left:16px;z-index:10020;border:1px solid #f4404055;background:#080b10e8;color:#fff;border-radius:999px;padding:10px 14px;font-weight:900;box-shadow:0 8px 28px #0008,0 0 22px #f440401b;backdrop-filter:blur(12px)}.sound-toggle.off{color:#7e8790;border-color:#303741}.login{min-height:100vh;display:grid;place-items:center;padding:26px 18px;background:radial-gradient(circle at 50% 10%,#f440401c,transparent 32%),radial-gradient(circle at 50% 92%,#f440400c,transparent 28%)}.login:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 18%,#f440402c,transparent 24%),linear-gradient(120deg,transparent 25%,#f440400b 50%,transparent 75%);animation:loginAura 5s ease-in-out infinite alternate}.login:after{content:"";position:fixed;inset:auto 0 0;height:32vh;pointer-events:none;background:linear-gradient(0deg,#f4404010,transparent);filter:blur(20px)}@keyframes loginAura{to{filter:brightness(1.25);transform:scale(1.025)}}.login-card{width:min(440px,100%);padding:32px 26px 28px;background:linear-gradient(160deg,rgba(17,23,30,.98),rgba(6,9,13,.99));border:1px solid #51321d;border-radius:30px;text-align:center;box-shadow:0 30px 90px #000b,0 0 0 1px #f440400d inset,0 0 55px #f440400d;position:relative;overflow:hidden;isolation:isolate}.login-card:before{content:"";position:absolute;inset:-1px;background:linear-gradient(115deg,transparent 15%,#f440401b 35%,#ffd0a31f 49%,transparent 66%);transform:translateX(-125%);animation:shine 4.6s infinite;z-index:-1}.login-card:after{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#f87f7f,transparent);box-shadow:0 0 22px #f32c2c}.login-badge{width:84px;height:28px;margin:0 auto 12px;border-radius:999px;border:1px solid #5d3b23;background:#1a110c;color:#f88787;display:grid;place-items:center;font-size:10px;font-weight:950;letter-spacing:1.5px;box-shadow:0 0 20px #f440401a}.logo{width:176px;filter:drop-shadow(0 18px 40px #000) drop-shadow(0 0 26px #f440404d);animation:logoFloat 4s ease-in-out infinite}.kicker{color:#f87f7f;font-size:10px;font-weight:950;letter-spacing:3px;margin-top:4px}.login h1{margin:8px 0 4px;font-size:36px;letter-spacing:.5px}.login-sub{margin:0 0 20px;color:#8f9dab;font-size:13px}.stack{display:grid;gap:11px;position:relative}.stack .input{height:54px;border-radius:16px;background:#080d13;border-color:#27313c;padding-inline:16px;box-shadow:inset 0 1px 0 #ffffff08}.stack .input:focus{border-color:#eb0e0e;box-shadow:0 0 0 4px #f4404012,0 0 28px #f440400d}.login-btn{height:56px;border-radius:16px;font-size:17px;position:relative;overflow:hidden;box-shadow:0 12px 30px #f4404028}.login-btn:after{content:"";position:absolute;left:17px;top:50%;transform:translateY(-50%);opacity:.55;font-size:18px}.login-foot{margin-top:14px;color:#5f6c78;font-size:10px;letter-spacing:.3px}.msg{min-height:18px;font-size:12px;color:#ffaaaa;margin-top:8px}@keyframes shine{58%,100%{transform:translateX(125%)}}@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.onboarding{position:fixed;inset:0;z-index:700;background:#05070af5;display:none;place-items:center;padding:18px;overflow:auto}.onboard-card{width:min(620px,100%);background:linear-gradient(145deg,#111820,#0a0e13);border:1px solid #3b2b20;border-radius:24px;padding:22px;box-shadow:var(--shadow)}.steps{display:flex;gap:8px;margin:12px 0 16px}.step{flex:1;height:6px;border-radius:20px;background:#242d37}.step.on{background:linear-gradient(90deg,var(--orange),var(--orange2))}.onboard-pane{display:none}.onboard-pane.active{display:block;animation:slideIn .28s ease}@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.app{display:none;min-height:100vh}.top{position:sticky;top:0;z-index:40;background:#080b0ee8;backdrop-filter:blur(18px);border-bottom:1px solid var(--line);height:68px;display:flex;align-items:center;padding:0 14px;gap:10px}.brand{display:flex;align-items:center;gap:9px;font-weight:950}.brand img{width:47px}.brand b{color:var(--orange)}.spacer{margin-right:auto}.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid #29333e;background:#111821;color:#fff;display:grid;place-items:center;position:relative}.dot{position:absolute;width:9px;height:9px;background:var(--red);border:2px solid #111821;border-radius:50%;top:5px;right:6px}.wrap{max-width:1120px;margin:auto;padding:15px 13px 102px}.hero{background:linear-gradient(130deg,#121a22,#0b1015 66%,#26160d);border:1px solid #33271f;border-radius:24px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;left:-18px;bottom:-34px;width:190px;height:190px;background:url('/assets/amman-logo.jpeg') center/contain no-repeat;opacity:.12;filter:saturate(1.25) contrast(1.08);transform:rotate(-5deg)}.hello{font-size:13px;color:var(--muted)}.hero h1{font-size:clamp(24px,5vw,36px);margin:4px 0 12px}.status{display:inline-flex;align-items:center;border:1px solid;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:900}.ok{background:#10271e;border-color:#245d42;color:#86eab2}.off{background:#2a1517;border-color:#633033;color:#ffaaaa}.wait{background:#2a2511;border-color:#62552a;color:#f4db70}.info{background:#102236;border-color:#525c70;color:#bec8d8}.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px;align-items:stretch}.balance-card{background:linear-gradient(145deg,#0c1117,#131920);border:1px solid #29333d;border-radius:20px;padding:17px}.balance-label{color:var(--muted);font-size:12px}.balance{font-size:38px;font-weight:950;margin:6px 0}.plus{color:var(--green)}.minus{color:#ff7d7d}.floor{color:var(--yellow)}.formula{font-size:12px;color:var(--muted);line-height:1.8}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.stat{background:#0f151c;border:1px solid var(--line);border-radius:17px;padding:13px;min-height:90px}.stat span{font-size:11px;color:var(--muted)}.stat b{display:block;font-size:23px;margin-top:8px}.panel{background:linear-gradient(145deg,#10161d,#0c1117);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-top:12px}.ph{padding:14px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.ph h3{margin:0;font-size:15px}.ph small{display:block;color:var(--muted);margin-top:4px}.ph .actions{margin-right:auto;display:flex;gap:7px;flex-wrap:wrap}.pb{padding:14px}.callout{border:1px solid #493521;background:#1e160f;color:#f3cfad;border-radius:14px;padding:12px;font-size:12px;line-height:1.7}.dangerbox{border-color:#633033;background:#2a1517;color:#ffb0b0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.section{display:none}.section.active{display:block;animation:pageIn .28s ease}@keyframes pageIn{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}
-.tabs{position:fixed;z-index:50;bottom:0;left:0;right:0;height:76px;background:#090d11ee;backdrop-filter:blur(16px);border-top:1px solid #26303a;display:grid;grid-template-columns:repeat(6,1fr);padding-bottom:env(safe-area-inset-bottom)}.tabs button{background:transparent;border:0;color:#778594;font-size:10px;font-weight:900;display:grid;place-items:center;align-content:center;gap:4px}.tabs button span{font-size:20px;transition:.2s}.tabs button.active{color:var(--orange)}.tabs button.active span{transform:translateY(-2px) scale(1.1);filter:drop-shadow(0 0 9px #f4404066)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar .input,.toolbar .select{width:auto;min-width:150px;flex:1}.order-list{display:grid;gap:9px}.order{border:1px solid #26313c;background:#0b1117;border-radius:16px;padding:13px;transition:.2s}.order:hover{border-color:#5a3a23;transform:translateY(-1px)}.order-top{display:flex;align-items:center;gap:8px}.order-top .side{font-size:11px}.order-time{margin-right:auto;font-size:10px;color:var(--muted)}.order-text{margin:10px 0;line-height:1.75;white-space:pre-wrap}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini{background:#0f161e;border:1px solid #222e38;border-radius:12px;padding:9px;font-size:11px}.mini span{color:var(--muted);display:block;margin-bottom:4px}.order-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #2d3742;background:#101720;border-radius:999px;padding:7px 10px;font-size:11px}.chip.active{border-color:#6d4651;color:#f88787;background:#24160e}.empty{text-align:center;color:var(--muted);padding:30px 10px}.settlement{border:1px solid #27323c;border-radius:18px;background:#0c1218;padding:14px}.week-head{display:flex;align-items:center;gap:10px}.week-meta{font-size:10px;color:var(--muted);margin-top:5px}.amount{font-size:32px;font-weight:950;margin:14px 0}.week-values{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.week-values div{background:#101820;border:1px solid #222f39;border-radius:12px;padding:9px}.week-values span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.upload{display:block;text-align:center;border:1px dashed #6f4528;background:#1c140e;color:#ffd1aa;border-radius:13px;padding:12px;font-weight:900;cursor:pointer}.proof-img{display:block;max-width:100%;max-height:70vh;margin:auto;border-radius:14px}.timeline{display:grid;gap:8px}.timeline .item{display:flex;gap:10px;border-bottom:1px solid #1e2730;padding:10px 0}.timeline .bullet{width:11px;height:11px;border-radius:50%;margin-top:4px;background:var(--orange);box-shadow:0 0 10px #f4404055}.badge-num{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);font-size:10px;font-weight:900}.profile-card{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.profile-card img{width:85px}.kv{display:grid;gap:8px}.kv .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #1e2730;padding-bottom:8px}.kv .row span{color:var(--muted);font-size:11px}.week-card{border:1px solid #26313c;background:#0b1117;border-radius:16px;padding:13px;margin-bottom:9px}.modal{position:fixed;inset:0;z-index:200;background:#000b;display:none;place-items:center;padding:15px}.modal.show{display:grid}.modal-card{width:min(650px,100%);max-height:92vh;overflow:auto;background:#0d131a;border:1px solid #313d49;border-radius:20px;box-shadow:var(--shadow)}.modal-head{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center}.modal-head button{margin-right:auto}.modal-body{padding:14px}.toast{position:fixed;z-index:10000;bottom:92px;left:50%;transform:translateX(-50%);background:#141b22;border:1px solid #34404c;border-radius:12px;padding:10px 14px;display:none;box-shadow:var(--shadow);font-size:12px;max-width:90vw}.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}.progress span{height:6px;border-radius:10px;background:#27323c}.progress span.done{background:linear-gradient(90deg,var(--orange),var(--green))}
-@media(max-width:760px){.hero-grid,.grid2{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.week-values{grid-template-columns:1fr 1fr}.tabs{grid-template-columns:repeat(6,1fr)}.tabs button{font-size:9px}.tabs button span{font-size:18px}.pair{grid-template-columns:1fr}.top .brand span{font-size:12px}.balance{font-size:34px}}
-</style>
-<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><style>
-.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.quick button{background:linear-gradient(145deg,#151515,#090909);border:1px solid #3a2918;color:#fff;border-radius:16px;padding:13px 5px;font-size:20px;box-shadow:inset 0 1px #ffffff0d}.quick b{display:block;font-size:10px;margin-top:5px}.announce{padding:13px 15px;margin-bottom:12px;border:1px solid #51363e;background:linear-gradient(110deg,#241506,#100b07);border-radius:16px;box-shadow:0 0 28px #f32c2c12}.announce.important{border-color:#f32c2c}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#32d583;box-shadow:0 0 10px #32d583;margin-left:5px;animation:pulseLive 1.5s infinite}@keyframes pulseLive{50%{opacity:.35;transform:scale(.7)}}.install-fab{position:fixed;left:14px;bottom:86px;z-index:80;border:1px solid #51363e;background:#16100a;color:#f88383;border-radius:999px;padding:9px 12px;font-weight:800;display:none}.captain-id{position:relative;overflow:hidden}.captain-id:after{content:"";position:absolute;inset:-60%;background:linear-gradient(110deg,transparent 42%,#ffffff18 49%,transparent 56%);transform:translateX(-70%);animation:idShine 4s infinite}@keyframes idShine{60%,100%{transform:translateX(70%)}}@media(max-width:520px){.quick{grid-template-columns:repeat(2,1fr)}}
-
-/* V3.2.9 HARD LOGIN VISIBILITY SAFETY */
-#login{display:grid!important;position:relative;z-index:2;visibility:visible!important;opacity:1!important}
-body.captain-app-ready #login,body.captain-onboarding #login{display:none!important}
-body.captain-app-ready #app{display:block!important}
-body.captain-onboarding #onboarding{display:grid!important}
-.login-card{position:relative;z-index:3}
-</style>
-<style id="v331-captain-polish">
-body:before{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;background:radial-gradient(circle at 72% 20%,rgba(239,69,87,.11),transparent 22%),radial-gradient(circle at 20% 70%,rgba(239,69,87,.055),transparent 25%);animation:clickBreath 8s ease-in-out infinite alternate}@keyframes clickBreath{to{transform:scale(1.055) translate3d(-1%,1%,0);filter:brightness(1.18)}}
-body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.14;background-image:radial-gradient(circle,#f88787 0 1px,transparent 1.5px);background-size:77px 91px;animation:dustDrift 24s linear infinite}@keyframes dustDrift{to{background-position:45px -80px}}
-.captain-app-ready .sound-toggle{position:static!important;inset:auto!important;width:42px!important;height:42px!important;padding:0!important;font-size:0!important;border-radius:12px!important;display:grid!important;place-items:center!important;flex:0 0 42px!important}.captain-app-ready .sound-toggle:before{content:"🔊";font-size:18px}.captain-app-ready .sound-toggle.off:before{content:"🔇"}.brand img{cursor:pointer;transition:.25s}.brand img.amman-signature{filter:drop-shadow(0 0 18px #f32c2c);transform:scale(.94) rotate(-2deg)}
-@media(max-width:760px){.top{height:64px!important;padding:0 10px!important;gap:7px!important}.brand{min-width:0!important;flex:1!important}.brand img{width:42px!important}.brand span{display:block!important;font-size:13px!important;white-space:nowrap!important}.sound-toggle{position:fixed!important;top:11px!important;left:10px!important;z-index:55!important;width:44px!important;height:44px!important;padding:0!important;border-radius:13px!important;font-size:0!important;display:grid!important;place-items:center!important}.sound-toggle:before{content:"🔊";font-size:19px}.sound-toggle.off:before{content:"🔇"}.top .spacer{display:none!important}.wrap{width:100%!important;max-width:100%!important;padding:12px 11px 106px!important;overflow-x:hidden!important}.hero{border-radius:19px!important;padding:15px!important}.hero-grid{grid-template-columns:1fr!important}.stats{grid-template-columns:1fr 1fr!important;gap:8px!important}.stat{min-width:0!important;padding:11px!important}.balance{font-size:34px!important}.week-values{grid-template-columns:1fr 1fr!important}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important;overflow-x:auto!important}.tabs button{min-width:0!important;padding-inline:3px!important}.panel,.order,.settlement,.week-card{width:100%!important;max-width:100%!important}.pair{grid-template-columns:1fr!important}.ph{flex-wrap:wrap!important}.ph .actions{width:100%!important;margin:0!important}.toolbar>*{width:100%!important}.profile-card{grid-template-columns:70px 1fr!important}.profile-card img{width:70px!important}}
-@media(max-width:420px){.brand span{font-size:11px!important}.stats{grid-template-columns:1fr 1fr!important}.top .iconbtn{width:38px!important;height:38px!important}.hero h1{font-size:25px!important}}
-</style>
-
-<link rel="stylesheet" href="/assets/amman-captain.css?v=71">
-<link rel="stylesheet" href="/assets/amman-v6.css?v=72">
-<link rel="stylesheet" href="/assets/amman-theme.css?v=3"><meta name="color-scheme" content="dark"><link rel="stylesheet" href="/assets/amman-standalone.css?v=3">
-<link rel="stylesheet" href="/assets/amman-captain-v7.css?v=3">
-<style id="ad-captain-login-redesign">
-/* AMMAN DELIVERY — isolated login redesign. Dashboard remains untouched. */
-body.amman-captain.captain-app-ready #login.ad-login,body.amman-captain.captain-onboarding #login.ad-login{display:none!important}
-body.amman-captain #login.ad-login[style*="display: none"]{display:none!important}
-body.amman-captain:has(#login:not(.hidden)){background:#f6f5f8!important}
-body.amman-captain #login.ad-login{min-height:100svh;min-height:100dvh;display:flex!important;align-items:center;justify-content:center;padding:35px 17px 48px;background:radial-gradient(ellipse at 104% 0%,#ffe2e9 0,transparent 32%),radial-gradient(ellipse at -10% 100%,#fce1e9 0,transparent 30%),#f6f5f8!important;position:relative;isolation:isolate;overflow:hidden;color:#fff}
-body.amman-captain #login.ad-login:before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0deg,#f4404009 75deg,transparent 115deg);animation:adAmbient 18s linear infinite;pointer-events:none}
-body.amman-captain #login.ad-login:after{content:"";position:absolute;width:540px;height:540px;left:calc(50% - 270px);top:-380px;border:1px solid #f4404022;border-radius:50%;background:none!important;filter:none}
-body.amman-captain .ad-auth-wrap{width:min(100%,480px);position:relative;z-index:2;text-align:center;animation:adRise .8s cubic-bezier(.2,.8,.2,1) both}
-body.amman-captain .ad-brandmark{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 auto 18px;color:#202637;animation:adRise .75s both}
-body.amman-captain .ad-brandmark img{width:95px;height:95px;object-fit:contain;border-radius:20px;filter:drop-shadow(0 10px 18px #f4404020);animation:adFloat 5s ease-in-out infinite}
-body.amman-captain .ad-brandmark strong{display:block;font:900 clamp(29px,7vw,39px)/1 Arial,sans-serif;letter-spacing:3px}
-body.amman-captain .ad-brandmark span{display:block;color:#f43c3c;font:800 13px Arial,sans-serif;letter-spacing:6px;margin-top:4px}
-body.amman-captain .ad-login-chip{display:inline-flex;justify-content:center;align-items:center;background:#f9dce3;color:#f33232;border:1px solid #f9cbd6;border-radius:40px;padding:9px 22px;font-weight:900;font-size:13px;margin-bottom:18px}
-body.amman-captain #login .login-card.ad-login-card{width:100%;padding:35px 25px 28px;border:1px solid #3e4558!important;border-radius:32px;background:linear-gradient(145deg,#272d3d 0%,#191f2e 70%,#282537 100%)!important;box-shadow:0 24px 55px #23283b2d,0 0 0 1px #ffffff0c inset!important;overflow:hidden;text-align:right;animation:adCardIn .85s .12s both}
-body.amman-captain #login .login-card.ad-login-card:before{content:"";position:absolute;inset:-2px;background:linear-gradient(115deg,transparent 15%,#f8838330 47%,transparent 67%);transform:translateX(160%);animation:adShimmer 6.5s 1.6s infinite;z-index:0;pointer-events:none}
-body.amman-captain #login .login-card.ad-login-card:after{content:"";position:absolute;top:0;right:8%;left:8%;height:1px;background:linear-gradient(90deg,transparent,#f77b7b,transparent)}
-body.amman-captain .ad-card-glow{position:absolute;right:-100px;top:-120px;width:270px;height:250px;border-radius:50%;background:#f5575721;filter:blur(55px);pointer-events:none}
-body.amman-captain .ad-auth-head,body.amman-captain .ad-auth-fields,body.amman-captain .ad-safe-note,body.amman-captain #loginMsg{position:relative;z-index:1}
-body.amman-captain #login .ad-auth-head h1{font-size:clamp(28px,7vw,38px);line-height:1.5;margin:0 0 8px;font-weight:900;color:#fff;letter-spacing:-.7px;text-align:center}
-body.amman-captain .ad-auth-head h1 em{color:#f77979;font-style:normal}
-body.amman-captain .ad-auth-head p{text-align:center;color:#b7becd;font-size:13px;margin:0 0 29px}
-body.amman-captain #login .ad-auth-fields{display:grid;gap:11px}
-body.amman-captain #login .am-field-label{color:#f1f1f7!important;font-size:14px;font-weight:800;margin:6px 0 0;display:flex;justify-content:space-between;align-items:center}
-body.amman-captain #login .am-field-label span{color:#f88585;font-size:20px}
-body.amman-captain #login .input{background:#ffffff0b!important;border:1px solid #727a8d!important;border-radius:16px!important;height:59px!important;color:white!important;padding:0 18px!important;font-size:16px!important;transition:border .2s,box-shadow .2s,background .2s,transform .2s}
-body.amman-captain #login .input::placeholder{color:#a1aaba!important}
-body.amman-captain #login .input:focus{outline:0!important;border-color:#f87f7f!important;box-shadow:0 0 0 4px #f66d6d21!important;background:#ffffff12!important;transform:translateY(-1px)}
-body.amman-captain #login .am-password-wrap{position:relative}
-body.amman-captain #login .am-password-wrap .input{width:100%;padding-left:90px!important}
-body.amman-captain #login .am-password-eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:1px solid #ffffff22!important;color:#f0f1f7!important;background:#ffffff14!important;padding:9px 11px;border-radius:11px;font-size:12px;z-index:2}
-body.amman-captain #login .login-btn{height:61px!important;width:100%;border:1px solid #f88787!important;border-radius:17px!important;background:linear-gradient(130deg,#f66c6c,#f32b2b)!important;color:white!important;box-shadow:0 12px 30px #f32b2b77,0 1px 0 #fff7 inset!important;font-size:19px!important;font-weight:900!important;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:25px;transition:transform .2s,box-shadow .2s,filter .2s}
-body.amman-captain #login .login-btn:hover{transform:translateY(-3px);filter:brightness(1.07);box-shadow:0 17px 34px #f32b2b90!important}
-body.amman-captain #login .login-btn:active{transform:scale(.985)}
-body.amman-captain #login .login-btn span{font-size:24px}
-body.amman-captain .ad-safe-note{text-align:center;color:#a8b1c1;font-size:11px;margin-top:17px}
-body.amman-captain .ad-auth-footer{color:#818597;font:700 10px Arial,sans-serif;letter-spacing:2px;margin-top:24px}
-body.amman-captain .ad-auth-footer span{color:#f43d3d}
-body.amman-captain #login .msg{color:#ffc2cf}
-@keyframes adRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-@keyframes adCardIn{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:none}}
-@keyframes adFloat{50%{transform:translateY(-6px)}}
-@keyframes adAmbient{to{transform:rotate(360deg)}}
-@keyframes adShimmer{0%,65%{transform:translateX(160%)}85%,100%{transform:translateX(-160%)}}
-@media(max-width:540px){body.amman-captain #login.ad-login{padding:24px 14px 38px;align-items:flex-start;overflow-y:auto}body.amman-captain .ad-brandmark img{width:78px;height:78px}body.amman-captain .ad-brandmark strong{font-size:28px}body.amman-captain .ad-login-chip{margin-bottom:14px}body.amman-captain #login .login-card.ad-login-card{padding:28px 20px 23px;border-radius:27px}body.amman-captain .ad-auth-head p{margin-bottom:20px}}
-@media(prefers-reduced-motion:reduce){body.amman-captain #login.ad-login:before,body.amman-captain #login .login-card.ad-login-card:before,body.amman-captain .ad-brandmark img,body.amman-captain .ad-auth-wrap,body.amman-captain #login .login-card.ad-login-card{animation:none!important}}
-</style>
-<link rel="stylesheet" href="/assets/amman-captain-refresh.css?v=6">
-<link rel="stylesheet" href="/assets/amman-premium.css?v=6">
-<link rel="stylesheet" href="/assets/amman-motion.css?v=1">
-<link rel="stylesheet" href="/assets/amman-login-deluxe.css?v=1">
-<link rel="stylesheet" href="/assets/amman-motion-v3.css?v=1">
-<link rel="stylesheet" href="/assets/amman-motion-real.css?v=2">
-<link rel="stylesheet" href="/assets/amman-login-loading.css?v=1">
-<link rel="stylesheet" href="/assets/amman-black-white.css?v=4">
-<link rel="stylesheet" href="/assets/amman-intro.css?v=1">
-<link rel="stylesheet" href="/assets/amman-roman-login.css?v=1">
-
-<style id="amman-captain-clean-palette">
-/* Screenshot-led cleanup: black canvas, white hierarchy, red for actions only. */
-html body.amman-captain.am-v2 #app{
- --panel:#000;--panel2:#000;--line:rgba(255,255,255,.16);--muted:#fff;
- background:#000!important;color:#fff!important;
-}
-html body.amman-captain.am-v2 #app :is(.am-app-workspace,.am-workspace,.am-app-frame,.section,.pb){background:#000!important}
-html body.amman-captain.am-v2 #app :is(.panel,.stat,.am-week-card,.am-money-card,.am-identity-band,.profile-card,.order,.cp-move-card,.settlement,.week-card){
- background:#000!important;background-image:none!important;
- border:1px solid rgba(255,255,255,.18)!important;border-radius:18px!important;
- box-shadow:none!important;
-}
-html body.amman-captain.am-v2 #app :is(.ph,.callout,.mini,.week-values>div,.am-id-avatar,.cp-account-tools button){
- background:#000!important;background-image:none!important;color:#fff!important;
- border-color:rgba(255,255,255,.18)!important;box-shadow:none!important;
-}
-html body.amman-captain.am-v2 #app .ph{padding:16px!important;border-bottom:1px solid rgba(255,255,255,.14)!important}
-html body.amman-captain.am-v2 #app .ph h3{font-size:16px!important;line-height:1.6}
-html body.amman-captain.am-v2 #app .ph small{font-size:12px!important;line-height:1.8}
-html body.amman-captain.am-v2 #app .pb{padding:16px!important}
-html body.amman-captain.am-v2 #app :is(.btn,.am-week-action,.am-subtle-link,.am-last-week-btn,.iconbtn){
- background:#000!important;background-image:none!important;color:#fff!important;
- border:1px solid rgba(255,255,255,.25)!important;box-shadow:none!important;
- border-radius:12px!important;min-height:44px;font-size:13px!important;
-}
-html body.amman-captain.am-v2 #app :is(.btn-primary,.am-strong-btn){
- background:#f00!important;background-image:none!important;color:#fff!important;
- border:1px solid #f00!important;box-shadow:none!important;border-radius:12px!important;
-}
-html body.amman-captain.am-v2 #app .btn-danger{border-color:#f00!important;color:#fff!important}
-html body.amman-captain.am-v2 #app :is(.input,.select,.textarea,input:not([type=checkbox]),select,textarea){
- background:#000!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;
- box-shadow:none!important;font-size:16px!important;border-radius:12px!important;
-}
-html body.amman-captain.am-v2 #app :is(.row,.am-week-line,.am-week-footer){border-color:rgba(255,255,255,.15)!important}
-html body.amman-captain.am-v2 #app :is(.am-id-icon,.am-watermark){display:none!important}
-html body.amman-captain.am-v2 #app .am-money-card::after{display:none!important}
-html body.amman-captain.am-v2 #app :is(.am-top,.am-side){
- background:#000!important;border-color:rgba(255,255,255,.16)!important;box-shadow:none!important;
-}
-html body.amman-captain.am-v2 #app .am-top-title{min-width:0}
-html body.amman-captain.am-v2 #app .am-top-title .am-eyebrow{font-size:9px!important;letter-spacing:1px!important;white-space:nowrap}
-html body.amman-captain.am-v2 #app .am-top-title strong{font-size:20px!important;line-height:1.5}
-html body.amman-captain.am-v2 #app .am-top-actions{display:flex;align-items:center;gap:8px}
-html body.amman-captain.am-v2 #app .am-connection{white-space:nowrap;font-size:10px!important;padding:6px 8px!important;border:0!important;background:#000!important;box-shadow:none!important}
-html body.amman-captain.am-v2 #app .am-connection span{box-shadow:none!important}
-html body.amman-captain.am-v2 #app .am-page-heading h1{font-size:28px!important;line-height:1.5}
-html body.amman-captain.am-v2 #app .am-page-heading p{font-size:13px!important;line-height:1.8}
-html body.amman-captain.am-v2 #app .am-identity-band{padding:16px!important}
-html body.amman-captain.am-v2 #app .am-money-amount{font-size:clamp(28px,7vw,40px)!important}
-html body.amman-captain.am-v2 #app .status{background:#000!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important}
-html body.amman-captain.am-v2 #app .am-last-week-btn{border-style:solid!important;padding:14px!important}
-html body.amman-captain.am-v2 #app .ad-dropcode-credit{border-color:rgba(255,255,255,.14)!important;padding:18px 0!important;margin:24px 0!important}
-html body.amman-captain.am-v2 #app .ad-dropcode-credit a{background:#000!important;color:#fff!important;border-color:rgba(255,255,255,.22)!important}
-html body.amman-captain.am-v2 #app :is(button,a,input,select,textarea):focus-visible{outline:2px solid #fff!important;outline-offset:3px}
-@media(max-width:980px){
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs{
- bottom:0!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;
- transform:none!important;margin:0!important;border:0!important;border-top:1px solid rgba(255,255,255,.2)!important;
- border-radius:0!important;background:#000!important;box-shadow:none!important;
- height:calc(70px + env(safe-area-inset-bottom))!important;
- padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;
- display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;overflow:visible!important;
- }
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs button{
- background:#000!important;color:#fff!important;border:0!important;border-radius:12px!important;
- padding:5px 2px!important;min-width:0!important;font-size:10px!important;line-height:1.4!important;
- box-shadow:none!important;transform:none!important;
- }
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs button.active{background:#f00!important;color:#fff!important}
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs button::after{display:none!important}
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs svg{width:22px!important;height:22px!important}
- html body.amman-captain.am-v2 #app .am-workspace{padding:16px 14px calc(104px + env(safe-area-inset-bottom))!important}
- html body.amman-captain.am-v2 #app .top.am-top{height:auto!important;min-height:76px!important;padding:10px 14px!important;gap:10px!important;align-items:center!important}
- html body.amman-captain.am-v2 #app .top.am-top .iconbtn{width:38px!important;height:40px!important;min-height:40px!important;flex:0 0 38px!important}
- html body.amman-captain.am-v2 #app .am-header-svg{width:20px!important;height:20px!important}
- html body.amman-captain.am-v2 #app .am-account-grid{gap:16px!important}
- html body.amman-captain.am-v2 #app .am-page-heading{flex-wrap:wrap!important;gap:10px!important}
-}
-@media(max-width:380px){
- html body.amman-captain.am-v2 #app .am-top-title .am-eyebrow{font-size:8px!important;letter-spacing:0!important}
- html body.amman-captain.am-v2 #app .am-connection{font-size:9px!important}
- html body.amman-captain.am-v2 #app .am-top-actions{gap:4px!important}
-}
-/* Keep the requested borderless login and remove legacy red field outlines. */
-html body.amman-captain.am-v2 div#login.ad-login section.login-card.ad-login-card{border:0!important;box-shadow:none!important;background:transparent!important}
-html body.amman-captain.am-v2 div#login.ad-login :is(input#phone,input#password){background:#000!important;border:1px solid rgba(255,255,255,.5)!important;border-radius:14px!important}
-html body.amman-captain.am-v2 div#login.ad-login .am-password-eye{border:0!important;border-right:1px solid rgba(255,255,255,.3)!important;background:#000!important;border-radius:0!important}
-html body.amman-captain.am-v2 div#login.ad-login .ad-dropcode-credit a{background:#000!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
-</style>
-
-
-<style id="amman-interior-layout">
-/* Interior hierarchy only: quiet sections, compact controls, one primary accent. */
-html body.amman-captain.am-v2 #app .am-workspace{max-width:1120px!important;margin-inline:auto!important}
-html body.amman-captain.am-v2 #app :is(.am-page-heading,.am-section-intro){
- background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
- padding:8px 0 22px!important;margin:0!important;
-}
-html body.amman-captain.am-v2 #app :is(.am-page-heading h1,.am-section-intro h1){font-size:26px!important;line-height:1.5!important;margin:4px 0 6px!important}
-html body.amman-captain.am-v2 #app :is(.am-page-heading p,.am-section-intro p){font-size:13px!important;line-height:1.8!important;margin:0!important}
-html body.amman-captain.am-v2 #app :is(.am-eyebrow,.am-section-intro>span){font-size:10px!important;letter-spacing:.5px!important}
-html body.amman-captain.am-v2 #app .am-identity-band{
- border:0!important;border-bottom:1px solid #ffffff26!important;border-radius:0!important;
- padding:0 0 18px!important;margin:0 0 20px!important;gap:12px!important;min-height:0!important;
-}
-html body.amman-captain.am-v2 #app .am-id-avatar{width:48px!important;height:48px!important;border:0!important;border-radius:12px!important}
-html body.amman-captain.am-v2 #app .am-id-avatar img{width:44px!important;height:44px!important;animation:none!important}
-html body.amman-captain.am-v2 #app .am-id-text{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-html body.amman-captain.am-v2 #app .am-id-text>span{font-size:11px!important}
-html body.amman-captain.am-v2 #app .am-id-text h2{font-size:18px!important;margin:0!important}
-html body.amman-captain.am-v2 #app .status{font-size:10px!important;padding:4px 8px!important}
-html body.amman-captain.am-v2 #app .am-account-grid{display:grid!important;grid-template-columns:1.25fr 1fr;gap:20px!important;align-items:stretch}
-html body.amman-captain.am-v2 #app :is(.am-money-card,.am-week-card){padding:22px!important;min-height:0!important;border-radius:16px!important}
-html body.amman-captain.am-v2 #app .am-money-card{border:1px solid #ffffff40!important;border-top:2px solid #f00!important}
-html body.amman-captain.am-v2 #app .am-week-card{border:1px solid #ffffff26!important}
-html body.amman-captain.am-v2 #app .am-money-amount{font-size:36px!important;line-height:1.5!important;margin:12px 0!important;font-variant-numeric:tabular-nums}
-html body.amman-captain.am-v2 #app .am-card-head{font-size:13px!important}
-html body.amman-captain.am-v2 #app .am-card-symbol{display:none!important}
-html body.amman-captain.am-v2 #app .formula{font-size:12px!important;line-height:1.9!important}
-html body.amman-captain.am-v2 #app .am-card-actions{display:flex!important;align-items:center;flex-wrap:wrap;gap:12px!important;margin-top:20px!important}
-html body.amman-captain.am-v2 #app :is(.am-strong-btn,.am-card-quiet){min-height:44px!important;padding:10px 14px!important;font-size:12px!important}
-html body.amman-captain.am-v2 #app .am-card-quiet{background:#000!important;color:#fff!important;border:0!important;box-shadow:none!important}
-html body.amman-captain.am-v2 #app .am-week-label{font-size:22px!important;margin:12px 0!important}
-html body.amman-captain.am-v2 #app .am-week-footer{padding:12px 0!important;margin-top:12px!important}
-html body.amman-captain.am-v2 #app .am-week-action{width:100%;border:0!important;border-top:1px solid #ffffff26!important;border-radius:0!important;text-align:right;padding:12px 0 0!important}
-html body.amman-captain.am-v2 #app .am-block-heading{margin:28px 0 14px!important;padding:0!important}
-html body.amman-captain.am-v2 #app .am-block-heading h2{font-size:18px!important;margin:4px 0!important}
-html body.amman-captain.am-v2 #app .am-block-heading>span{font-size:10px!important}
-html body.amman-captain.am-v2 #app .stats.am-metrics{gap:0!important;border-block:1px solid #ffffff26;margin:0!important}
-html body.amman-captain.am-v2 #app .stats.am-metrics .stat{
- border:0!important;border-radius:0!important;box-shadow:none!important;
- padding:18px 14px!important;min-height:110px!important;animation:none!important;
-}
-html body.amman-captain.am-v2 #app .stat .am-metric-icon{display:none!important}
-html body.amman-captain.am-v2 #app .stat b{font-size:25px!important;margin:8px 0 0!important;color:#fff!important}
-html body.amman-captain.am-v2 #app .stat span{font-size:12px!important}
-html body.amman-captain.am-v2 #app .stat small{font-size:10px!important}
-html body.amman-captain.am-v2 #app :is(.am-info-grid,.grid2){gap:20px!important}
-html body.amman-captain.am-v2 #app .panel{border:0!important;border-top:1px solid #ffffff26!important;border-radius:0!important;margin-top:20px!important;overflow:visible!important}
-html body.amman-captain.am-v2 #app .ph{padding:18px 0 12px!important;border:0!important}
-html body.amman-captain.am-v2 #app .ph h3{font-size:15px!important}
-html body.amman-captain.am-v2 #app .ph small{font-size:11px!important}
-html body.amman-captain.am-v2 #app .pb{padding:8px 0 16px!important}
-html body.amman-captain.am-v2 #app .callout{border:0!important;border-right:2px solid #ffffff40!important;border-radius:0!important;padding:12px 14px!important;font-size:12px!important;line-height:1.9!important}
-html body.amman-captain.am-v2 #app :is(.row,.timeline .item){padding-block:12px!important;border-color:#ffffff20!important;font-size:12px!important;gap:12px}
-html body.amman-captain.am-v2 #app .row b{overflow-wrap:anywhere;text-align:left}
-html body.amman-captain.am-v2 #app .am-last-week-btn{margin-top:20px!important;min-height:52px!important;padding:12px 14px!important;font-size:12px!important;border-color:#ffffff26!important}
-html body.amman-captain.am-v2 #app .profile-card{border:0!important;gap:12px!important;padding:0!important}
-html body.amman-captain.am-v2 #app .profile-card img{width:56px!important;height:56px!important;object-fit:contain;border-radius:12px}
-html body.amman-captain.am-v2 #app .profile-card h2{font-size:20px!important}
-html body.amman-captain.am-v2 #app .am-side-links button{border:0!important;border-radius:10px!important;padding:12px!important;font-size:13px!important;background:#000!important;color:#fff!important}
-html body.amman-captain.am-v2 #app .am-side-links button.is-current{box-shadow:inset -3px 0 #f00!important;background:#000!important;color:#f00!important}
-html body.amman-captain.am-v2 #app .am-top-title .am-eyebrow{font-size:9px!important}
-@media(max-width:980px){
- html body.amman-captain.am-v2 #app .am-top-title .am-eyebrow{display:none!important}
- html body.amman-captain.am-v2 #app .top.am-top{min-height:64px!important;padding:10px 16px!important}
- html body.amman-captain.am-v2 #app .am-connection{font-size:9px!important;max-width:110px;white-space:nowrap!important}
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs button.active{background:#000!important;color:#f00!important}
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs button.active .ad-nav-label{color:#f00!important}
- html body.amman-captain.am-v2 #app .tabs.am-mobile-tabs button .ad-nav-icon{background:none!important;box-shadow:none!important;border:0!important;transform:none!important}
- html body.amman-captain.am-v2 #app .am-workspace{padding:20px 18px calc(104px + env(safe-area-inset-bottom))!important}
-}
-@media(max-width:700px){
- html body.amman-captain.am-v2 #app .am-account-grid{grid-template-columns:1fr!important;gap:14px!important}
- html body.amman-captain.am-v2 #app .stats.am-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- html body.amman-captain.am-v2 #app .stats.am-metrics .stat:nth-child(n+3){border-top:1px solid #ffffff20!important}
- html body.amman-captain.am-v2 #app .am-info-grid{grid-template-columns:1fr!important}
- html body.amman-captain.am-v2 #app .ph .actions{width:auto!important;margin:0!important}
-}
-@media(prefers-reduced-motion:reduce){html body.amman-captain.am-v2 #app *{animation:none!important}}
-</style>
-
+<link rel="manifest" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preload" href="/assets/fonts/cairo-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ui/amman-ui.css?v=1">
 </head>
-<body class="amman-captain am-v2">
-<div id="amCinematicIntro" role="status" aria-label="جاري فتح AMMAN DELIVERY">
-  <div class="am-intro-grid" aria-hidden="true"></div>
-  <div class="am-intro-glow" aria-hidden="true"></div>
-  <div class="am-intro-line" aria-hidden="true"></div>
-  <div class="am-intro-center">
-    <div class="am-intro-orbit"><img class="am-intro-logo" src="/assets/amman-logo.jpeg" alt="شعار AMMAN DELIVERY"></div>
-    <div class="am-intro-brand">AMMAN <strong>DELIVERY</strong></div>
-    <div class="am-intro-sub">جاهزين ننطلق معك</div>
-    <div class="am-intro-progress" aria-hidden="true"><span></span></div>
-  </div>
-  <button class="am-intro-skip" type="button">تخطي المقدمة</button>
-</div>
-<button id="soundToggle" class="sound-toggle" type="button" onclick="toggleClickSound()" aria-label="تبديل صوت الواجهة" title="صوت الواجهة">🔊</button>
-<div id="login" class="login ad-login">
-  <div class="am-roman-scene" aria-hidden="true"><img src="/assets/amman-roman-theatre.jpeg" alt="" width="1100" height="615" fetchpriority="high"></div>
-  <div class="ad-auth-wrap">
-    <div class="ad-brandmark"><img src="/assets/amman-logo.jpeg" alt="AMMAN DELIVERY"><div><strong>AMMAN</strong><span>DELIVERY</span></div></div>
-    <div class="ad-login-chip">✦ مساحة الكابتن</div>
-    <section class="login-card ad-login-card" aria-label="تسجيل دخول الكابتن">
-      <div class="ad-card-glow" aria-hidden="true"></div>
-      <div class="ad-auth-head"><h1>تسجيل دخول <em>الكابتن</em></h1><p>أدخل بيانات حسابك للوصول إلى لوحة الكابتن</p></div>
-      <div class="stack ad-auth-fields">
-        <label class="am-field-label" for="phone">رقم الهاتف <svg class="ad-login-field-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></label>
-        <input id="phone" class="input" type="tel" inputmode="tel" autocomplete="username" placeholder="07XXXXXXXX">
-        <label class="am-field-label" for="password">كلمة المرور <svg class="ad-login-field-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg></label>
-        <div class="am-password-wrap"><input id="password" class="input" type="password" autocomplete="current-password" placeholder="أدخل كلمة المرور"><button class="am-password-eye" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false" onclick="adTogglePassword(this)">إظهار</button></div>
-        <button class="btn btn-primary login-btn" onclick="loginCaptain()">تسجيل الدخول <span aria-hidden="true">←</span></button>
-      </div>
-      <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
-      <div class="ad-safe-note">🔒 حسابك وبياناتك محمية</div>
-    </section>
-    <div class="ad-dropcode-credit">© 2026 <strong>DropCode</strong> — تطوير وتشغيل النظام <a href="https://wa.me/962791579870" target="_blank" rel="noopener noreferrer" aria-label="تواصل مع DropCode على واتساب">واتساب: 0791579870 ↗</a></div>
-  </div>
+<body class="amman-captain" data-intro="captain" data-intro-sub="CAPTAIN SPACE">
+<script data-boot>try{if(localStorage.getItem('amman_captain_token'))document.body.removeAttribute('data-intro')}catch(e){}</script>
+
+<div id="login" class="ux-login">
+ <div class="ux-login-bg" aria-hidden="true"><img src="/assets/amman-roman-theatre.jpeg" alt="" width="1100" height="615" fetchpriority="high"></div>
+ <span class="ux-login-beam" aria-hidden="true"></span><span class="ux-login-beam b2" aria-hidden="true"></span>
+ <div class="ux-login-wrap">
+  <div class="ux-login-mark"><img src="/assets/amman-logo.jpeg" alt="AMMAN DELIVERY"><strong>AMMAN</strong><span>DELIVERY</span></div>
+  <section class="ux-login-card" aria-label="تسجيل دخول الكابتن">
+   <h1>تسجيل دخول <em>الكابتن</em></h1>
+   <p class="lead">أدخل بيانات حسابك للوصول إلى لوحتك</p>
+   <div class="stack">
+    <div class="field" style="margin:0"><label for="phone">رقم الهاتف</label><input id="phone" class="input" type="tel" inputmode="tel" autocomplete="username" enterkeyhint="next" placeholder="07XXXXXXXX" dir="ltr" style="text-align:right"><div id="phoneHint" class="hint" role="status"></div></div>
+    <div class="field" style="margin:0"><label for="password">كلمة المرور</label><div class="pw-wrap"><input id="password" class="input" type="password" autocomplete="current-password" enterkeyhint="go" placeholder="أدخل كلمة المرور"><button class="pw-eye" type="button" aria-label="إظهار كلمة المرور" aria-pressed="false" onclick="adTogglePassword(this)">إظهار</button></div><div id="capsHint" class="ux-caps">تنبيه: زر Caps Lock مفعّل</div></div>
+    <label class="ux-remember"><input type="checkbox" id="rememberPhone"> تذكّر رقم هاتفي على هذا الجهاز</label>
+    <button class="btn btn-primary" onclick="loginCaptain()">تسجيل الدخول ←</button>
+   </div>
+   <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
+  </section>
+  <div class="ux-login-foot">🔒 حسابك وبياناتك محمية · <a href="/register">كابتن جديد؟ قدّم طلبك</a></div>
+  <div class="ux-login-foot">© 2026 <strong>DropCode</strong> — <a href="https://wa.me/962791579870" target="_blank" rel="noopener noreferrer">واتساب 0791579870 ↗</a></div>
+ </div>
 </div>
 
 <div id="onboarding" class="onboarding"><div class="onboard-card">
- <div class="kicker">FIRST SETUP</div><h2 style="margin:5px 0">تجهيز حسابك لأول مرة ✦</h2><div class="muted" style="font-size:12px">لا يوجد تخطي. لازم تغيّر كلمة السر وتحدد طريقة تحويل الأموال.</div>
+ <div class="kicker">FIRST SETUP</div><h2 style="margin:4px 0">تجهيز حسابك لأول مرة ✦</h2><div class="muted" style="font-size:13px">خطوتين بس: كلمة سر جديدة وطريقة استلام أموالك.</div>
  <div class="steps"><div id="st1" class="step on"></div><div id="st2" class="step"></div></div>
- <div id="ob1" class="onboard-pane active"><h3>🔐 كلمة سر جديدة</h3><div class="stack"><input id="newPw" class="input" type="password" placeholder="كلمة السر الجديدة — 6 أحرف/أرقام على الأقل"><input id="newPw2" class="input" type="password" placeholder="تأكيد كلمة السر"><button class="btn btn-primary" onclick="nextOnboard()">التالي ←</button></div></div>
- <div id="ob2" class="onboard-pane"><h3>💰 طريقة التحويل</h3><div class="stack"><select id="payMethod" class="select" onchange="renderPaymentFields()"><option value="">اختر طريقة التحويل</option><option value="cliq">CliQ</option><option value="wallet">محفظة إلكترونية</option><option value="bank">تحويل بنكي</option><option value="cash">كاش / يدوي</option><option value="other">طريقة أخرى</option></select><div id="payFields"></div><button class="btn btn-primary" onclick="finishOnboarding()">حفظ وفتح AMMAN DELIVERY ✅</button><button class="btn" onclick="backOnboard()">رجوع</button></div></div>
+ <div id="ob1" class="onboard-pane active"><h3>🔐 كلمة سر جديدة</h3><div class="stack"><input id="newPw" class="input" type="password" placeholder="كلمة السر الجديدة — 6 خانات على الأقل"><input id="newPw2" class="input" type="password" placeholder="تأكيد كلمة السر"><button class="btn btn-primary" onclick="nextOnboard()">التالي ←</button></div></div>
+ <div id="ob2" class="onboard-pane"><h3>💰 طريقة التحويل</h3><div class="stack"><select id="payMethod" class="select" onchange="renderPaymentFields()"><option value="">اختر طريقة التحويل</option><option value="cliq">CliQ</option><option value="wallet">محفظة إلكترونية</option><option value="bank">تحويل بنكي</option><option value="cash">كاش / يدوي</option><option value="other">طريقة أخرى</option></select><div id="payFields"></div><button class="btn btn-primary" onclick="finishOnboarding()">حفظ وفتح حسابي ✅</button><button class="btn" onclick="backOnboard()">رجوع</button></div></div>
  <div id="obMsg" class="msg"></div>
 </div></div>
 
 <div id="app" class="app">
-  <div class="am-app-frame">
-    <aside class="am-side" aria-label="قائمة حساب الكابتن">
-      <div class="am-side-brand"><img src="/assets/amman-logo.jpeg" alt=""><div><strong>AMMAN</strong><span>DELIVERY</span></div></div>
-      <div class="am-side-caption">بوابة الكابتن</div>
-      <nav class="am-side-links">
-        <button class="is-current" data-am-nav="home" onclick="adNavigate('home')"><span class="am-nav-glyph">⌂</span> نظرة عامة</button>
-        <button data-am-nav="orders" onclick="adNavigate('orders')"><span class="am-nav-glyph">⇆</span> حركاتي وطلباتي</button>
-        <button data-am-nav="settlement" onclick="adNavigate('settlement')"><span class="am-nav-glyph">◎</span> التسويات</button>
-        <button data-am-nav="history" onclick="adNavigate('history')"><span class="am-nav-glyph">▤</span> كشوف الحساب</button>
-        <button data-am-nav="notifications" onclick="adNavigate('notifications')"><span class="am-nav-glyph">♧</span> الإشعارات</button>
-        <button data-am-nav="profile" onclick="adNavigate('profile')"><span class="am-nav-glyph">◉</span> حسابي</button>
-      </nav>
-      <div class="am-side-bottom"><div class="am-side-status"><span class="am-status-dot"></span><span>مساحتك الخاصة</span></div><small>AMMAN DELIVERY © 2026</small></div>
-    </aside>
-    <div class="am-app-workspace">
-      <header class="top am-top">
-        <div class="am-top-title"><div class="am-eyebrow">AMMAN DELIVERY / CAPTAIN</div><strong id="amPageTitle">نظرة عامة</strong></div>
-        <div class="am-top-actions">
-          <button class="iconbtn" onclick="adNavigate('notifications')" aria-label="الإشعارات" title="الإشعارات"><svg class="am-header-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="notifDot" class="dot hidden"></span></button>
-          <button class="iconbtn" onclick="loadAll()" aria-label="تحديث الحساب" title="تحديث الحساب"><svg class="am-header-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.7 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.3-3"/></svg></button>
-        </div>
-      </header>
-      <div class="wrap am-workspace">
-        <section id="s-home" class="section active">
-          <div class="am-page-heading"><div><div class="am-eyebrow">ملخص الحساب / THIS WEEK</div><h1>مساء النشاط <span aria-hidden="true">✦</span></h1><p>كل تفاصيل شغلك، مرتبة وواضحة.</p></div><button class="am-subtle-link" onclick="adNavigate('history')">كل الكشوفات <span aria-hidden="true">←</span></button></div>
-          <div id="announcementBanner"></div>
-          <div class="am-identity-band">
-            <div class="am-id-avatar"><img src="/assets/amman-logo.jpeg" alt="AMMAN DELIVERY"></div>
-            <div class="am-id-text"><span>حساب الكابتن</span><h2 id="capName">—</h2><div id="statusBadge" class="status ok">—</div></div>
-            <div class="am-id-icon" aria-hidden="true">AD</div>
-          </div>
-          <div id="stoppedBanner" class="callout dangerbox hidden"></div>
-          <div class="am-account-grid">
-            <article class="am-money-card">
-              <div class="am-card-head"><span>رصيدك الحالي</span><span class="am-card-symbol" aria-hidden="true">◈</span></div>
-              <div class="am-money-amount" id="balanceText">0.00 د.أ</div>
-              <div id="balanceMeaning" class="formula">—</div>
-              <div class="am-card-actions"><button class="am-strong-btn" onclick="adNavigate('history')">كشف الحساب <span aria-hidden="true">←</span></button><button class="am-card-quiet" onclick="showFormula()">كيف انحسب؟</button></div>
-              <span class="am-watermark" aria-hidden="true">JD</span>
-            </article>
-            <article class="am-week-card">
-              <div class="am-card-head"><span>الأسبوع المحاسبي</span><span class="am-card-symbol" aria-hidden="true">▦</span></div>
-              <div class="am-week-label" id="weekTitle">—</div>
-              <div class="am-week-line" id="weekTime">—</div>
-              <div class="am-week-footer"><span>تفاصيل الأسبوع</span><b id="weekCount">—</b></div>
-              <button class="am-week-action" onclick="adNavigate('settlement')">عرض التسوية <span aria-hidden="true">←</span></button>
-            </article>
-          </div>
-          <div class="am-block-heading"><div><div class="am-eyebrow">الأرقام المباشرة</div><h2>ملخص الأسبوع</h2></div><span>تُحدّث من حسابك</span></div>
-          <div class="stats am-metrics">
-            <div class="stat"><span class="am-metric-icon am-green">↗</span><span>الإنتاج</span><b id="prod" class="plus">0.00</b><small>د.أ</small></div>
-            <div class="stat"><span class="am-metric-icon am-red">↙</span><span>الاستهلاك</span><b id="cons" class="minus">0.00</b><small>د.أ</small></div>
-            <div class="stat"><span class="am-metric-icon am-amber">◒</span><span>الأرضية</span><b id="floor" class="floor">0.00</b><small>د.أ</small></div>
-            <div class="stat"><span class="am-metric-icon am-blue">▣</span><span>حركات الأسبوع</span><b id="orderCount">0</b><small>حركة</small></div>
-          </div>
-          <div class="am-block-heading"><div><div class="am-eyebrow">حركة الحساب</div><h2>تفاصيل تهمك</h2></div></div>
-          <div class="grid2 am-info-grid">
-            <div class="panel"><div class="ph"><div><h3>آخر تسوية</h3><small>آخر أسبوع مقفل</small></div></div><div class="pb" id="settlementHome"></div></div>
-            <div class="panel"><div class="ph"><div><h3>نشاطك</h3><small>ملخص للعرض فقط</small></div></div><div class="pb" id="activitySummary"></div></div>
-          </div>
-          <button class="am-last-week-btn" onclick="openPreviousWeekStatement()"><span>▤</span><span>كشف الأسبوع السابق بالتفصيل</span><span aria-hidden="true">←</span></button>
-        </section>
+<div class="ux-app am-app-frame">
+ <aside class="ux-side" aria-label="قائمة حساب الكابتن">
+  <div class="ux-brand"><img src="/assets/amman-logo.jpeg" alt=""><div><strong>AMMAN</strong><span>DELIVERY</span></div></div>
+  <nav class="ux-nav am-side-links">
+<div class="nav-group">بوابة الكابتن</div>
+<button class="is-current" data-am-nav="home" onclick="adNavigate('home')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></span>نظرة عامة</button>
+<button data-am-nav="orders" onclick="adNavigate('orders')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span>حركاتي وطلباتي</button>
+<button data-am-nav="settlement" onclick="adNavigate('settlement')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.5 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6.5v11"/></svg></span>التسويات</button>
+<button data-am-nav="history" onclick="adNavigate('history')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>كشوف الحساب</button>
+<button data-am-nav="notifications" onclick="adNavigate('notifications')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>الإشعارات</button>
+<button data-am-nav="profile" onclick="adNavigate('profile')"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span>حسابي</button>
+  </nav>
+  <div class="ux-side-foot"><span><i class="live-dot"></i> مساحتك الخاصة</span><span>© 2026 DropCode</span></div>
+ </aside>
+ <div class="ux-main">
+  <header class="ux-top top">
+   <div class="ux-top-title"><small>AMMAN DELIVERY / CAPTAIN</small><strong id="amPageTitle">نظرة عامة</strong></div>
+   <div class="ux-top-actions">
+    <button id="soundToggle" class="btn icon-btn" type="button" onclick="toggleClickSound()" aria-label="تبديل صوت الواجهة" title="صوت الواجهة">🔊</button>
+    <button class="btn icon-btn" onclick="adNavigate('notifications')" aria-label="الإشعارات" title="الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span id="notifDot" class="dot hidden"></span></button>
+    <button class="btn icon-btn" onclick="loadAll()" aria-label="تحديث الحساب" title="تحديث الحساب">↻</button>
+   </div>
+  </header>
+  <main class="ux-content am-workspace">
 
-<section id="s-orders" class="section"><div class="am-section-intro"><span>ACTIVITY / حركاتك</span><h1>كل الطلبات في مكان واحد</h1><p>تابع إنتاجك واستهلاكك وتفاصيل كل طلب، وفلتر الحركات بسهولة.</p></div><div class="panel"><div class="ph"><div><h3>📦 تفاصيل طلباتي</h3><small>من مين أخذت — ولمين أعطيت</small></div></div><div class="pb"><div class="toolbar"><input id="orderSearch" class="input" placeholder="بحث باسم / رقم / طلب / قروب" oninput="renderOrders()"><select id="orderType" class="select" onchange="renderOrders()"><option value="all">الكل</option><option value="consumption">📥 أخذتها</option><option value="production">📤 أنتجتها</option></select><select id="orderStatus" class="select" onchange="renderOrders()"><option value="all">كل الحالات</option><option value="active">محسوب</option><option value="modified">تعديل</option><option value="cancelled">ملغي</option></select></div><div class="chips" style="margin:10px 0"><button class="chip active" onclick="quickFilter('all',this)">الكل</button><button class="chip" onclick="quickFilter('consumption',this)">📥 أخذتها</button><button class="chip" onclick="quickFilter('production',this)">📤 أنتجتها</button></div><div id="ordersList" class="order-list"></div></div></div></section>
+<section id="s-home" class="section active">
+ <div class="cap-greet"><div><small>THIS WEEK / ملخص الحساب</small><h1>أهلاً كابتن ✦</h1><p>كل تفاصيل شغلك، مرتبة وواضحة.</p></div><button class="btn" onclick="adNavigate('history')">كل الكشوفات ←</button></div>
+ <div id="announcementBanner"></div>
+ <div class="cap-id"><img src="/assets/amman-logo.jpeg" alt=""><div><span>حساب الكابتن</span><h2 id="capName">—</h2></div><div id="statusBadge" class="status ok" style="margin-inline-start:auto">—</div></div>
+ <div id="stoppedBanner" class="callout dangerbox hidden" style="margin-bottom:16px"></div>
+ <div class="cap-grid am-account-grid">
+  <article class="cap-balance am-money-card">
+   <div class="cb-label">رصيدك الحالي</div>
+   <div class="am-money-amount" id="balanceText">0.00 د.أ</div>
+   <div id="balanceMeaning" class="formula">—</div>
+   <div class="cb-actions"><button class="btn btn-primary" onclick="adNavigate('history')">كشف الحساب ←</button><button class="btn" onclick="showFormula()">🧮 كيف انحسب؟</button></div>
+  </article>
+  <article class="cap-week am-week-card">
+   <div class="cw-label">الأسبوع المحاسبي</div>
+   <div class="cw-title" id="weekTitle">—</div>
+   <div class="cw-line" id="weekTime">—</div>
+   <div class="cw-foot"><span>تفاصيل الأسبوع</span><b id="weekCount">—</b></div>
+   <button class="btn" style="margin-top:12px" onclick="adNavigate('settlement')">عرض التسوية ←</button>
+  </article>
+ </div>
+ <div class="block-head"><h2>ملخص الأسبوع</h2><small>يتحدّث تلقائياً من حسابك</small></div>
+ <div class="stats am-metrics">
+  <div class="stat"><span>الإنتاج</span><b id="prod" class="plus">0.00</b><small>د.أ</small></div>
+  <div class="stat"><span>الاستهلاك</span><b id="cons" class="minus">0.00</b><small>د.أ</small></div>
+  <div class="stat"><span>الأرضية</span><b id="floor" class="floor">0.00</b><small>د.أ</small></div>
+  <div class="stat"><span>حركات الأسبوع</span><b id="orderCount">0</b><small>حركة</small></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><div class="ph"><div><h3>🧾 آخر تسوية</h3><small>آخر أسبوع مقفل</small></div></div><div class="pb" id="settlementHome"></div></div>
+  <div class="panel"><div class="ph"><div><h3>⚡ نشاطك</h3><small>ملخص الأسبوع الحالي</small></div></div><div class="pb" id="activitySummary"></div></div>
+ </div>
+ <button class="btn btn-block" style="margin-top:16px;min-height:52px" onclick="openPreviousWeekStatement()">▤ كشف الأسبوع السابق بالتفصيل ←</button>
+</section>
 
- <section id="s-settlement" class="section"><div class="am-section-intro"><span>SETTLEMENT / التسوية</span><h1>تسوياتك بدون تعقيد</h1><p>راجع حوالاتك ومبالغ التسوية وحالة كل أسبوع.</p></div><div class="panel"><div class="ph"><div><h3>💰 مركز التسوية</h3><small>حوالتك أو حوالة الإدارة</small></div></div><div class="pb" id="settlementBox"></div></div></section>
+<section id="s-orders" class="section">
+ <div class="cap-greet"><div><small>ACTIVITY / حركاتك</small><h1>كل الطلبات بمكان واحد</h1><p>تابع إنتاجك واستهلاكك وتفاصيل كل طلب.</p></div></div>
+ <div class="panel"><div class="pb">
+  <div class="toolbar"><input id="orderSearch" class="input" placeholder="🔎 بحث باسم / رقم / طلب / قروب" oninput="renderOrders()"><select id="orderType" class="select" onchange="renderOrders()"><option value="all">كل الاتجاهات</option><option value="consumption">📥 أخذتها</option><option value="production">📤 أنتجتها</option></select><select id="orderStatus" class="select" onchange="renderOrders()"><option value="all">كل الحالات</option><option value="active">محسوب</option><option value="modified">تعديل</option><option value="cancelled">ملغي</option></select></div>
+  <div class="chips" style="margin:12px 0 4px"><button class="chip active" onclick="quickFilter('all',this)">الكل</button><button class="chip" onclick="quickFilter('consumption',this)">📥 أخذتها</button><button class="chip" onclick="quickFilter('production',this)">📤 أنتجتها</button></div>
+ </div></div>
+ <div id="ordersList" class="order-list" style="margin-top:16px"></div>
+</section>
 
- <section id="s-history" class="section"><div class="am-section-intro"><span>STATEMENTS / الأرشيف</span><h1>كشوف حسابك</h1><p>كل حركة وكل أسبوع محفوظ قدامك بتفاصيل واضحة.</p></div><div class="panel"><div class="ph"><div><h3>🧾 كشف الحساب الحالي</h3><small>تفصيل الإنتاج والاستهلاك والحركات لهذا الأسبوع</small></div><div class="actions"><button class="btn" onclick="window.print()">🧾 طباعة / حفظ PDF</button></div></div><div class="pb" id="currentStatement"></div></div><div class="panel"><div class="ph"><div><h3>📚 كشوف الأسابيع السابقة</h3><small>كل أسبوع مستقل ومحفوظ مع تفاصيل حركاته</small></div></div><div class="pb" id="historyList"></div></div></section>
+<section id="s-settlement" class="section">
+ <div class="cap-greet"><div><small>SETTLEMENT / التسوية</small><h1>تسوياتك بدون تعقيد</h1><p>حوالتك أو حوالة الإدارة وحالة كل أسبوع.</p></div></div>
+ <div class="panel"><div class="ph"><div><h3>💰 مركز التسوية</h3><small>آخر أسبوع مقفل على حسابك</small></div></div><div class="pb" id="settlementBox"></div></div>
+</section>
 
- <section id="s-notifications" class="section"><div class="am-section-intro"><span>NOTIFICATIONS / التنبيهات</span><h1>آخر المستجدات</h1><p>تنبيهات الحساب، التغييرات واعتراضاتك عند الإدارة.</p></div><div class="panel"><div class="ph"><div><h3>🔔 الإشعارات</h3><small>آخر التحديثات على حسابك</small></div><div class="actions"><button class="btn" onclick="markNotificationsRead()">✓ تعليم الكل كمقروء</button></div></div><div class="pb timeline" id="notificationsList"></div></div><div class="panel"><div class="ph"><div><h3>⚠️ اعتراضاتي</h3><small>متابعة المشاكل اللي رفعتها للإدارة</small></div></div><div class="pb" id="objectionsList"></div></div></section>
-<section id="s-profile" class="section"><div class="am-section-intro"><span>ACCOUNT / حسابي</span><h1>إعدادات حسابك</h1><p>بياناتك الشخصية، طرق التحويل وأمان الحساب.</p></div><div class="grid2"><div class="panel"><div class="ph"><div><h3>🪪 بطاقة الكابتن</h3><small>AMMAN DELIVERY</small></div></div><div class="pb"><div class="profile-card"><img src="/assets/amman-logo.jpeg"><div><h2 id="profileName" style="margin:0 0 5px">—</h2><div id="profilePhone" class="muted" dir="ltr">—</div><div id="profileStatus" style="margin-top:8px"></div></div></div><div class="kv" style="margin-top:15px"><div class="row"><span>سبب الحالة</span><b id="profileReason">—</b></div><div class="row"><span>آخر ظهور بالقروبات</span><b id="profileSeen">—</b></div><div class="row"><span>آخر دخول</span><b id="profileLogin">—</b></div></div></div></div><div class="panel"><div class="ph"><div><h3>💳 بيانات التحويل</h3><small>تظهر للإدارة عند التسوية</small></div></div><div class="pb"><div id="paymentCurrent" class="callout"></div><button class="btn" style="width:100%;margin-top:10px" onclick="editPayment()">✏️ تعديل طريقة التحويل</button></div></div><div class="panel"><div class="ph"><div><h3>💸 التحويل للنظام</h3><small>بيانات التحويل المعتمدة للكباتن من الإدارة</small></div></div><div class="pb"><div class="callout"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div id="systemTransferMethod" class="muted" style="font-size:11px">—</div><b id="systemTransferName" style="font-size:18px">—</b><div id="systemTransferNumber" dir="ltr" style="font-size:20px;font-weight:900;margin-top:6px">—</div><div id="systemTransferNote" class="muted" style="font-size:10px;margin-top:5px;display:none"></div></div><button class="btn btn-primary" type="button" onclick="copySystemWallet()">📋 نسخ بيانات التحويل</button></div></div></div></div></div>
-  <div class="panel"><div class="ph"><div><h3>🔐 كلمة السر</h3><small>تغيير كلمة سر الحساب</small></div></div><div class="pb"><div class="grid2"><input id="oldPw" class="input" type="password" placeholder="كلمة السر الحالية"><input id="changePw" class="input" type="password" placeholder="كلمة السر الجديدة"></div><button class="btn btn-primary" style="margin-top:10px" onclick="changePassword()">حفظ كلمة السر الجديدة</button><button class="btn btn-danger" style="margin-top:10px;margin-right:6px" onclick="logout()">تسجيل خروج</button></div></div>
- </section>
-<div class="ad-dropcode-credit">© 2026 <strong>DropCode</strong> — تطوير وتشغيل النظام <a href="https://wa.me/962791579870" target="_blank" rel="noopener noreferrer" aria-label="تواصل مع DropCode على واتساب">واتساب: 0791579870 ↗</a></div>
-</div><!-- end am-workspace -->
-    </div><!-- end am-app-workspace -->
-  </div><!-- end am-app-frame -->
-  <nav class="tabs am-mobile-tabs" aria-label="تنقل الكابتن"><button class="active" data-tab="home" onclick="adNavigate('home')"><span class="ad-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></span><span class="ad-nav-label">الرئيسية</span></button><button data-tab="orders" onclick="adNavigate('orders')"><span class="ad-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></span><span class="ad-nav-label">الحركات</span></button><button data-tab="settlement" onclick="adNavigate('settlement')"><span class="ad-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 9v6m-2-4h4"/></svg></span><span class="ad-nav-label">التسوية</span></button><button data-tab="history" onclick="adNavigate('history')"><span class="ad-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="ad-nav-label">الكشوفات</span></button><button data-tab="profile" onclick="adNavigate('profile')"><span class="ad-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></span><span class="ad-nav-label">حسابي</span></button></nav>
+<section id="s-history" class="section">
+ <div class="cap-greet"><div><small>STATEMENTS / الأرشيف</small><h1>كشوف حسابك</h1><p>كل أسبوع محفوظ قدامك بالتفصيل.</p></div><button class="btn" onclick="window.print()">🖨️ طباعة / PDF</button></div>
+ <div class="panel"><div class="ph"><div><h3>🧾 كشف الأسبوع الحالي</h3><small>الإنتاج والاستهلاك والحركات</small></div></div><div class="pb" id="currentStatement"></div></div>
+ <div class="panel"><div class="ph"><div><h3>📚 الأسابيع السابقة</h3><small>كل أسبوع مستقل مع حركاته</small></div></div><div class="pb" id="historyList"></div></div>
+</section>
+
+<section id="s-notifications" class="section">
+ <div class="cap-greet"><div><small>NOTIFICATIONS / التنبيهات</small><h1>آخر المستجدات</h1><p>تنبيهات حسابك واعتراضاتك عند الإدارة.</p></div><button class="btn" onclick="markNotificationsRead()">✓ تعليم الكل كمقروء</button></div>
+ <div class="grid2">
+  <div class="panel"><div class="ph"><div><h3>🔔 الإشعارات</h3></div></div><div class="pb timeline" id="notificationsList"></div></div>
+  <div class="panel"><div class="ph"><div><h3>⚠️ اعتراضاتي</h3><small>المشاكل اللي رفعتها للإدارة</small></div></div><div class="pb" id="objectionsList"></div></div>
+ </div>
+</section>
+
+<section id="s-profile" class="section">
+ <div class="cap-greet"><div><small>ACCOUNT / حسابي</small><h1>إعدادات حسابك</h1><p>بياناتك، طريقة التحويل، وأمان الحساب.</p></div></div>
+ <div class="grid2">
+  <div class="panel"><div class="ph"><div><h3>🪪 بطاقة الكابتن</h3></div></div><div class="pb"><div class="profile-card"><img src="/assets/amman-logo.jpeg" alt=""><div><h2 id="profileName">—</h2><div id="profilePhone" class="muted" dir="ltr" style="text-align:right">—</div><div id="profileStatus" style="margin-top:6px"></div></div></div><div class="kv" style="margin-top:14px"><div class="row"><span>سبب الحالة</span><b id="profileReason">—</b></div><div class="row"><span>آخر ظهور بالقروبات</span><b id="profileSeen">—</b></div><div class="row"><span>آخر دخول</span><b id="profileLogin">—</b></div></div></div></div>
+  <div class="panel"><div class="ph"><div><h3>💳 بيانات التحويل</h3><small>تظهر للإدارة عند التسوية</small></div></div><div class="pb"><div id="paymentCurrent" class="callout"></div><button class="btn btn-block" style="margin-top:12px" onclick="editPayment()">✏️ تعديل طريقة التحويل</button></div></div>
+  <div class="panel"><div class="ph"><div><h3>💸 التحويل للنظام</h3><small>البيانات المعتمدة من الإدارة</small></div></div><div class="pb"><div class="sys-transfer"><div><div id="systemTransferMethod" class="muted" style="font-size:12px">—</div><b id="systemTransferName">—</b><div id="systemTransferNumber" class="num" dir="ltr">—</div><div id="systemTransferNote" class="muted" style="font-size:12px;margin-top:4px;display:none"></div></div><button class="btn btn-primary" type="button" onclick="copySystemWallet()">📋 نسخ</button></div></div></div>
+  <div class="panel"><div class="ph"><div><h3>🛡️ أمان الحساب</h3><small>آخر جلسات الدخول</small></div><button class="btn btn-sm" onclick="logoutAllDevices()">⌁ خروج من كل الأجهزة</button></div><div class="pb" id="securityBox">—</div></div>
+ </div>
+ <div class="panel"><div class="ph"><div><h3>🔐 كلمة السر</h3><small>تغيير كلمة سر الحساب</small></div></div><div class="pb"><div class="form-grid"><input id="oldPw" class="input" type="password" placeholder="كلمة السر الحالية"><input id="changePw" class="input" type="password" placeholder="كلمة السر الجديدة"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" onclick="changePassword()">حفظ كلمة السر الجديدة</button><button class="btn btn-danger" onclick="logout()">تسجيل خروج</button></div></div></div>
+</section>
+
+<div class="ux-credit">© 2026 <strong>DropCode</strong> — تطوير وتشغيل النظام <a href="https://wa.me/962791579870" target="_blank" rel="noopener noreferrer">واتساب 0791579870 ↗</a></div>
+  </main>
+ </div>
 </div>
-<div id="modal" class="modal"><div class="modal-card"><div class="modal-head"><b id="modalTitle">تفاصيل</b><button class="btn" onclick="hideModal()">×</button></div><div id="modalBody" class="modal-body"></div></div></div><div id="toast" class="toast"></div>
-<button id="installBtn" class="install-fab">📲 تثبيت AMMAN DELIVERY</button>
+<nav class="cap-tabs am-mobile-tabs" aria-label="تنقل الكابتن"><span class="tab-glow" aria-hidden="true"></span><button class="active" data-tab="home" onclick="adNavigate('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg><span>الرئيسية</span></button><button data-tab="orders" onclick="adNavigate('orders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg><span>الحركات</span></button><button data-tab="settlement" onclick="adNavigate('settlement')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.5 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.1-1.6M12 6.5v11"/></svg><span>التسوية</span></button><button data-tab="history" onclick="adNavigate('history')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>الكشوفات</span></button><button data-tab="profile" onclick="adNavigate('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>حسابي</span></button></nav>
+</div>
+
+<div id="modal" class="modal"><div class="modal-card"><div class="modal-head"><b id="modalTitle">تفاصيل</b><button class="btn close" onclick="hideModal()" aria-label="إغلاق">×</button></div><div id="modalBody" class="modal-body"></div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<button id="installBtn" class="btn btn-primary install-fab">📲 تثبيت التطبيق</button>
 <script>
 // V3.4.9 — clearer reaction change status: superseded movements show "تعديل" instead of "ملغي".
 
 let token=localStorage.amman_captain_token||'',state={me:null,moves:[],settlements:[],notifications:[],objections:[]},pendingOnboard=null;const $=id=>document.getElementById(id);const login=$('login'),app=$('app'),onboarding=$('onboarding'),flowFX=$('ammanFlowFX'),soundToggle=$('soundToggle'),installBtn=$('installBtn'),loginMsgEl=$('loginMsg'),phoneEl=$('phone'),passwordEl=$('password');const money=v=>Number(v||0).toFixed(2);const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));function dt(v){if(!v)return '—';try{return new Date(v).toLocaleString('ar-JO',{timeZone:'Asia/Amman'})}catch(e){return String(v)}}
-function showLogin(){document.body.classList.remove('captain-app-ready','captain-onboarding');if(soundToggle&&soundToggle.parentElement!==document.body)document.body.appendChild(soundToggle);if(login)login.style.display='grid';if(app)app.style.display='none';if(onboarding)onboarding.style.display='none'}
-function showApp(){document.body.classList.remove('captain-onboarding');document.body.classList.add('captain-app-ready');if(login)login.style.display='none';if(onboarding)onboarding.style.display='none';if(app)app.style.display='block';const h=app?.querySelector('.top');if(h&&soundToggle&&soundToggle.parentElement!==h)h.appendChild(soundToggle)}
-function showOnboarding(){document.body.classList.remove('captain-app-ready');document.body.classList.add('captain-onboarding');if(soundToggle&&soundToggle.parentElement!==document.body)document.body.appendChild(soundToggle);if(login)login.style.display='none';if(app)app.style.display='none';if(onboarding)onboarding.style.display='grid'}
+function showLogin(){document.body.classList.remove('captain-app-ready','captain-onboarding');if(login)login.style.display='grid';if(app)app.style.display='none';if(onboarding)onboarding.style.display='none'}
+function showApp(){document.body.classList.remove('captain-onboarding');document.body.classList.add('captain-app-ready');if(login)login.style.display='none';if(onboarding)onboarding.style.display='none';if(app)app.style.display='block';requestAnimationFrame(()=>window.adNavigate&&document.querySelector('.cap-tabs button.active')&&window.dispatchEvent(new Event('resize')))}
+function showOnboarding(){document.body.classList.remove('captain-app-ready');document.body.classList.add('captain-onboarding');if(login)login.style.display='none';if(app)app.style.display='none';if(onboarding)onboarding.style.display='grid'}
 function tell(t){toast.textContent=t;toast.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(()=>toast.style.display='none',3000)}function showModal(t,h){modalTitle.textContent=t;modalBody.innerHTML=h;modal.classList.add('show')}function hideModal(){modal.classList.remove('show')}
 let clickSoundOn=localStorage.getItem('amman_sound')!=='off';
 const ammanAudio=(()=>{
@@ -455,7 +206,7 @@ document.addEventListener('pointerdown',()=>ammanAudio.unlock(),{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')ammanAudio.unlock()});
 function paintSoundToggle(){
   if(!soundToggle)return;
-  soundToggle.textContent=clickSoundOn?'🔊':'🔇';
+  soundToggle.textContent=clickSoundOn?'🔊':'🔇';soundToggle.classList.toggle('sound-off',!clickSoundOn);
   soundToggle.title=clickSoundOn?'إيقاف أصوات الواجهة':'تشغيل أصوات الواجهة';
   soundToggle.setAttribute('aria-pressed',String(clickSoundOn));
   soundToggle.classList.toggle('off',!clickSoundOn);
@@ -547,11 +298,12 @@ function go(n,b){
 }
 
 
-[phoneEl,passwordEl].forEach(el=>el?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();loginCaptain()}}));
+passwordEl?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!window.__adLoginEnhanced){e.preventDefault();loginCaptain()}});
+function latinDigits(v){return String(v||'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776))}
 async function loginCaptain(){
   if(!loginMsgEl||!phoneEl||!passwordEl){console.error('LOGIN_DOM_MISSING');showLogin();return}
   loginMsgEl.textContent='جاري الدخول...';
-  const p=phoneEl.value.trim(),pw=passwordEl.value;
+  const p=latinDigits(phoneEl.value).replace(/[\s-]/g,''),pw=passwordEl.value;
   if(!p||!pw){loginMsgEl.textContent='اكتب رقم الهاتف وكلمة السر';return}
   const j=await api('/api/captain-auth/login',{method:'POST',body:JSON.stringify({phone:p,password:pw})});
   if(!j.ok){loginMsgEl.textContent=j.error==='INVALID_CAPTAIN_CREDENTIALS'?'الرقم أو كلمة السر غير صحيحة':j.error==='TIMEOUT'?'السيرفر تأخر بالرد، جرّب مرة ثانية':j.error==='CAPTAIN_PASSWORD_DECRYPT_FAILED'?'مشكلة بكلمة سر الحساب — اطلب من الإدارة إعادة تعيينها':'تعذر تسجيل الدخول: '+(j.error||'خطأ');return}
@@ -590,9 +342,10 @@ async function loadAll(){
   try{renderAll()}catch(err){console.error('renderAll failed',err)}
   return true;
 }
+function digitalReceipt(s){return `AD-W${s.week_id}-${String(s.id).padStart(4,'0')}`}
 function systemTransferData(){const x=state.me?.system_transfer||{};return {method_name:String(x.method_name||''),account_name:String(x.account_name||''),account_number:String(x.account_number||''),note:String(x.note||'')}}
 function renderSystemTransferCard(){const x=systemTransferData();if(window.systemTransferMethod)systemTransferMethod.textContent=x.method_name;if(window.systemTransferName)systemTransferName.textContent=x.account_name;if(window.systemTransferNumber)systemTransferNumber.textContent=x.account_number;if(window.systemTransferNote){systemTransferNote.textContent=x.note;systemTransferNote.style.display=x.note?'block':'none'}}
-function renderAll(){const d=state.me;capName.textContent=d.name||'كابتن';statusBadge.textContent=d.active?'فعال ✅':'موقوف ⛔';statusBadge.className='status '+(d.active?'ok':'off');stoppedBanner.classList.toggle('hidden',!!d.active);if(!d.active)stoppedBanner.innerHTML=`⛔ حسابك موقوف. السبب: <b>${esc(d.status_reason||'غير موجود في القروبات المعتمدة')}</b>. بياناتك محفوظة ولا تنزل عليك أرضية وأنت موقوف.`;animateMoney(prod,d.production);animateMoney(cons,d.consumption);animateMoney(floor,d.floor_fee);const n=Number(d.net);animateBalance(balanceText,n);balanceText.className='balance '+(n>0?'plus':n<0?'minus':'');balanceMeaning.textContent=n>0?'النظام إله يحوّلك هذا الرصيد إذا أُغلق الأسبوع بهذه النتيجة.':n<0?'هذا المبلغ عليك إذا أُغلق الأسبوع بهذه النتيجة.':'حسابك متعادل حالياً.';weekTitle.textContent=d.week?'الأسبوع #'+d.week.id:'—';weekTime.textContent=d.week?'بدأ '+dt(d.week.starts_at):'—';weekCount.textContent='الإغلاق والأرضية يدويان من الإدارة';animateCount(orderCount,state.moves.filter(x=>x.status==='active').length);profileName.textContent=d.name||'—';profilePhone.textContent=d.phone||'—';profileStatus.innerHTML=d.active?'<span class="status ok">فعال ✅</span>':'<span class="status off">موقوف ⛔</span>';profileReason.textContent=d.status_reason||'—';profileSeen.textContent=dt(d.last_group_seen_at);profileLogin.textContent=dt(d.last_login_at);renderPaymentCurrent();renderSystemTransferCard();renderOrders();renderSettlement();renderHistory();renderNotifications();renderObjections();renderActivity();notifDot.classList.toggle('hidden',!state.notifications.some(x=>!x.is_read))}
+function renderAll(){const d=state.me;capName.textContent=d.name||'كابتن';statusBadge.textContent=d.active?'فعال ✅':'موقوف ⛔';statusBadge.className='status '+(d.active?'ok':'off');stoppedBanner.classList.toggle('hidden',!!d.active);if(!d.active)stoppedBanner.innerHTML=`⛔ حسابك موقوف. السبب: <b>${esc(d.status_reason||'غير موجود في القروبات المعتمدة')}</b>. بياناتك محفوظة ولا تنزل عليك أرضية وأنت موقوف.`;animateMoney(prod,d.production);animateMoney(cons,d.consumption);animateMoney(floor,d.floor_fee);const n=Number(d.net);animateBalance(balanceText,n);balanceText.className='am-money-amount balance '+(n>0?'plus':n<0?'minus':'');balanceMeaning.textContent=n>0?'النظام إله يحوّلك هذا الرصيد إذا أُغلق الأسبوع بهذه النتيجة.':n<0?'هذا المبلغ عليك إذا أُغلق الأسبوع بهذه النتيجة.':'حسابك متعادل حالياً.';weekTitle.textContent=d.week?'الأسبوع #'+(d.week.display_week_no??d.week.id):'—';weekTime.textContent=d.week?'بدأ '+dt(d.week.starts_at):'—';weekCount.textContent='الإغلاق والأرضية يدويان من الإدارة';animateCount(orderCount,state.moves.filter(x=>x.status==='active').length);profileName.textContent=d.name||'—';profilePhone.textContent=d.phone||'—';profileStatus.innerHTML=d.active?'<span class="status ok">فعال ✅</span>':'<span class="status off">موقوف ⛔</span>';profileReason.textContent=d.status_reason||'—';profileSeen.textContent=dt(d.last_group_seen_at);profileLogin.textContent=dt(d.last_login_at);renderPaymentCurrent();renderSystemTransferCard();renderOrders();renderSettlement();renderHistory();renderNotifications();renderObjections();renderActivity();notifDot.classList.toggle('hidden',!state.notifications.some(x=>!x.is_read))}
 function balanceBreakdown(d){const old=Number(d.old_balance||0),delta=Math.round((Number(d.net||0)-Number(d.production||0)+Number(d.consumption||0)+Number(d.floor_fee||0)+old)*1000)/1000;return `<div><span>الرصيد المرحّل (خصم)</span><b>${money(old)}</b></div><div><span>صافي التعديلات والفروقات</span><b>${money(delta)}</b></div>`;}
 function showFormula(){const d=state.me;showModal('🧮 كيف انحسب رصيدي؟',`<div class="settlement"><div class="week-values"><div><span>الإنتاج</span><b class="plus">${money(d.production)}</b></div><div><span>الاستهلاك</span><b class="minus">${money(d.consumption)}</b></div><div><span>الأرضية</span><b class="floor">${money(d.floor_fee)}</b></div>${balanceBreakdown(d)}<div><span>الصافي</span><b>${money(d.net)}</b></div></div><div class="callout" style="margin-top:12px"><b>الإنتاج − الاستهلاك − الأرضية − الرصيد المرحّل + صافي التعديلات والفروقات = ${money(d.net)} د.أ</b></div></div>`)}
 function rawMessageText(raw){try{const md=raw?.messageData||{};return String(md.textMessageData?.textMessage||md.extendedTextMessageData?.text||md.fileMessageData?.caption||md.imageMessageData?.caption||md.videoMessageData?.caption||raw?.body||raw?.caption||raw?.text||'').trim()}catch(e){return ''}}
@@ -613,19 +366,19 @@ function quickFilter(t,b){orderType.value=t;document.querySelectorAll('.chip').f
 function orderDetails(id){const m=state.moves.find(x=>x.id===id);if(!m)return;const c=counterpart(m);showModal('📦 تفاصيل الطلب',`<div class="kv"><div class="row"><span>نوع الحركة</span><b>${m.direction==='production'?'إنتاج — أنت أعطيت الطلب':'استهلاك — أنت أخذت الطلب'}</b></div><div class="row"><span>${c.label}</span><b>${esc(c.name)} — <span dir="ltr">${esc(c.phone)}</span></b></div><div class="row"><span>القروب</span><b>${esc(m.group_name||m.group_id)}</b></div><div class="row"><span>الرياكشن</span><b>${esc(m.reaction||m.current_reaction||'—')}</b></div><div class="row"><span>العمولة</span><b>${money(m.amount)} د.أ</b></div><div class="row"><span>الحالة</span><b>${movementStateText(m)}</b></div><div class="row"><span>الوقت</span><b>${dt(m.created_at)}</b></div></div><div class="callout" style="margin-top:12px"><b>الطلب الأصلي:</b><br>${esc(movementText(m)||'—')}${mediaHTML(m.original_raw,m.media_proxy_url,m.media_mime)}</div>${m.reply_text?`<div class="callout" style="margin-top:8px"><b>رد المستهلك:</b><br>${esc(m.reply_text)}</div>`:''}${reactionHistory(m)?`<div class="callout" style="margin-top:8px"><b>🔄 تاريخ تعديل العمولة:</b><br>${reactionHistory(m)}</div>`:''}<button class="btn btn-danger" style="margin-top:12px;width:100%" onclick="hideModal();openObjection(${m.id})">⚠️ اعتراض على هذه الحركة</button>`)}
 function openObjection(id){showModal('⚠️ اعتراض على حركة',`<textarea id="objReason" class="textarea" placeholder="اكتب المشكلة بالتفصيل..."></textarea><button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="submitObjection(${id})">إرسال للإدارة</button><div class="callout" style="margin-top:10px">الاعتراض لا يعدّل الرصيد تلقائياً؛ يوصل للإدارة للمراجعة.</div>`)}async function submitObjection(id){const reason=objReason.value.trim();if(reason.length<3)return tell('اكتب سبب الاعتراض');const j=await api('/api/captain-auth/objections',{method:'POST',body:JSON.stringify({movement_id:id,reason})});if(j.ok){hideModal();tell('✅ وصل اعتراضك للإدارة');const e=await api('/api/captain-auth/objections');state.objections=e.rows||[];renderObjections()}else tell(j.error==='OBJECTION_ALREADY_OPEN'?'عندك اعتراض مفتوح على نفس الحركة':'❌ فشل إرسال الاعتراض')}
 function badge(s){return s==='settled'?'<span class="status ok">مسدد ✅</span>':s==='carried_forward'?'<span class="status info">مرحّل 🔄</span>':s==='awaiting_captain_confirmation'?'<span class="status wait">بانتظار تأكيدك</span>':s==='captain_uploaded_proof'?'<span class="status info">الحوالة مرفوعة</span>':'<span class="status off">غير مسدد</span>'}
-function settlementHTML(s,full=true){if(!s)return '<div class="empty">ما في أسبوع مقفل على حسابك لسا.</div>';const n=Number(s.net);let h=`<div class="settlement"><div class="week-head"><div><b>الأسبوع #${s.display_week_no??s.week_id}</b><div class="week-meta">${dt(s.starts_at)} → ${dt(s.closed_at)}</div></div><div style="margin-right:auto">${badge(s.status)}</div></div><div class="amount ${n>0?'plus':n<0?'minus':''}">${n>0?'إلك ':n<0?'عليك ':''}${money(Math.abs(n))} د.أ</div><div class="week-values"><div><span>الإنتاج</span><b class="plus">${money(s.production)}</b></div><div><span>الاستهلاك</span><b class="minus">${money(s.consumption)}</b></div><div><span>الأرضية</span><b class="floor">${money(s.floor_fee)}</b></div>${balanceBreakdown(s)}<div><span>الصافي</span><b>${money(s.net)}</b></div></div>`;if(full){let step=s.status==='settled'?4:(s.admin_proof||s.captain_proof)?3:2;h+=`<div class="progress">${[1,2,3,4].map(i=>`<span class="${i<=step?'done':''}"></span>`).join('')}</div>`;if(n<0&&!['settled','carried_forward'].includes(String(s.status))){const st=systemTransferData();h+=`<div class="callout">عليك <b>${money(Math.abs(n))} د.أ</b>. حوّل عبر <b>${esc(st.method_name)} — ${esc(st.account_name)}</b> على <b dir="ltr">${esc(st.account_number)}</b> <button class="btn" type="button" style="margin-right:6px;padding:6px 10px" onclick="copySystemWallet()">📋 نسخ</button>${st.note?`<div class="muted" style="margin-top:6px">${esc(st.note)}</div>`:''}<div class="muted" style="margin-top:7px">بعد التحويل ارفع صورة الحوالة، والإدارة تؤكد الاستلام.</div></div><div style="margin-top:12px;padding:12px;border:1px solid #e13e57;background:#24160e;border-radius:14px;text-align:center"><div style="font-weight:950;font-size:14px;margin-bottom:8px;color:#ffd1aa">📸 بعد ما تحوّل، ارفع صورة الحوالة من هون</div><label class="upload" style="margin-top:0;border:2px solid #e13e57;background:#e13e57;color:#111;font-size:16px;padding:14px;box-shadow:0 0 18px #ff7a1838">${s.captain_proof?'🔄 تغيير صورة الحوالة':'📤 اضغط هنا لرفع صورة الحوالة'}<input type="file" accept="image/*" hidden onchange="uploadProof(${s.id},this)"></label><div class="muted" style="margin-top:7px;font-size:11px">اختَر صورة التحويل من المعرض أو الكاميرا، وبعد الرفع توصل مباشرة للإدارة.</div></div>`;}if(n>0&&!['settled','carried_forward'].includes(String(s.status)))h+=s.admin_proof?`<div class="callout">الإدارة رفعت إثبات تحويل <b>${money(n)} د.أ</b>. تأكد من وصوله ثم اضغط تم الوصول.</div><div class="grid2" style="margin-top:10px"><button class="btn" onclick="viewAdminProof(${s.id})">👁️ عرض الحوالة</button><button class="btn btn-green" onclick="confirmReceived(${s.id})">✅ تم الوصول</button></div>`:`<div class="callout">إلك <b>${money(n)} د.أ</b>. بانتظار الإدارة ترفع إثبات التحويل.</div>`;if(s.status==='settled')h+='<div class="callout" style="margin-top:10px;border-color:#245d42;background:#10271e;color:#9ff2c4">✅ تمت التسوية وحفظ سجلها. صورة الحوالة حُذفت بعد التأكيد.</div>';if(s.status==='carried_forward')h+='<div class="callout" style="margin-top:10px;border-color:#8391a8;background:#0d1c33;color:#bfdbfe">🔄 هذا الرصيد لم يُدفع قبل إغلاق الأسبوع التالي، لذلك تم ترحيله ودمجه في الرصيد الأحدث. لا تدفع هذا السجل القديم بشكل منفصل.</div>'}return h+'</div>'}
+function settlementHTML(s,full=true){if(!s)return '<div class="empty">ما في أسبوع مقفل على حسابك لسا.</div>';const n=Number(s.net);let h=`<div class="settlement"><div class="week-head"><div><b>الأسبوع #${s.display_week_no??s.week_id}</b><div class="week-meta">${dt(s.starts_at)} → ${dt(s.closed_at)}</div></div><div style="margin-right:auto">${badge(s.status)}</div></div><div class="amount ${n>0?'plus':n<0?'minus':''}">${n>0?'إلك ':n<0?'عليك ':''}${money(Math.abs(n))} د.أ</div><div class="week-values"><div><span>الإنتاج</span><b class="plus">${money(s.production)}</b></div><div><span>الاستهلاك</span><b class="minus">${money(s.consumption)}</b></div><div><span>الأرضية</span><b class="floor">${money(s.floor_fee)}</b></div>${balanceBreakdown(s)}<div><span>الصافي</span><b>${money(s.net)}</b></div></div>`;if(full){let step=s.status==='settled'?4:(s.admin_proof||s.captain_proof)?3:2;h+=`<div class="progress">${[1,2,3,4].map(i=>`<span class="${i<=step?'done':''}"></span>`).join('')}</div>`;if(n<0&&!['settled','carried_forward'].includes(String(s.status))){const st=systemTransferData();h+=`<div class="callout">عليك <b>${money(Math.abs(n))} د.أ</b>. حوّل عبر <b>${esc(st.method_name)} — ${esc(st.account_name)}</b> على <b dir="ltr">${esc(st.account_number)}</b> <button class="btn" type="button" style="margin-right:6px;padding:6px 10px" onclick="copySystemWallet()">📋 نسخ</button>${st.note?`<div class="muted" style="margin-top:6px">${esc(st.note)}</div>`:''}<div class="muted" style="margin-top:7px">بعد التحويل ارفع صورة الحوالة، والإدارة تؤكد الاستلام.</div></div><div class="upload-box"><div style="font-weight:900;margin-bottom:10px">📸 بعد ما تحوّل، ارفع صورة الحوالة من هون</div><label class="upload">${s.captain_proof?'🔄 تغيير صورة الحوالة':'📤 اضغط هنا لرفع صورة الحوالة'}<input type="file" accept="image/*" hidden onchange="uploadProof(${s.id},this)"></label><div class="muted" style="margin-top:7px;font-size:11px">اختَر صورة التحويل من المعرض أو الكاميرا، وبعد الرفع توصل مباشرة للإدارة.</div></div>`;}if(n>0&&!['settled','carried_forward'].includes(String(s.status)))h+=s.admin_proof?`<div class="callout">الإدارة رفعت إثبات تحويل <b>${money(n)} د.أ</b>. تأكد من وصوله ثم اضغط تم الوصول.</div><div class="grid2" style="margin-top:10px"><button class="btn" onclick="viewAdminProof(${s.id})">👁️ عرض الحوالة</button><button class="btn btn-green" onclick="confirmReceived(${s.id})">✅ تم الوصول</button></div>`:`<div class="callout">إلك <b>${money(n)} د.أ</b>. بانتظار الإدارة ترفع إثبات التحويل.</div>`;if(s.status==='settled')h+='<div class="callout" style="margin-top:10px;border-inline-start-color:var(--green)">✅ تمت التسوية وحفظ سجلها. صورة الحوالة حُذفت بعد التأكيد.</div>';if(s.status==='carried_forward')h+='<div class="callout" style="margin-top:10px;border-inline-start-color:var(--blue)">🔄 هذا الرصيد لم يُدفع قبل إغلاق الأسبوع التالي، لذلك تم ترحيله ودمجه في الرصيد الأحدث. لا تدفع هذا السجل القديم بشكل منفصل.</div>'}return h+`<div class="week-meta receipt">🧾 رقم التسوية: ${digitalReceipt(s)}</div></div>`}
 function renderSettlement(){settlementBox.innerHTML=settlementHTML(state.settlements[0],true);settlementHome.innerHTML=settlementHTML(state.settlements[0],false)}
 async function uploadProof(id,input){const f=input.files?.[0];if(!f)return;if(!confirm('رفع صورة الحوالة للإدارة؟'))return;const fd=new FormData();fd.append('proof',f);const j=await api('/api/captain-auth/settlements/'+id+'/proof',{method:'POST',body:fd});if(j.ok){clickFX();tell('✅ تم رفع الحوالة');loadAll()}else tell('❌ '+(j.error||'فشل الرفع'))}
 async function viewAdminProof(id){const r=await fetch('/api/captain-auth/settlements/'+id+'/proof',{headers:{authorization:'Bearer '+token}});if(!r.ok)return tell('الصورة غير موجودة');const b=await r.blob(),u=URL.createObjectURL(b);showModal('📸 حوالة الإدارة',`<img class="proof-img" src="${u}">`)}async function confirmReceived(id){if(!confirm('متأكد إن المبلغ وصل؟ بعد التأكيد تنحذف صورة الحوالة ويبقى سجل التسوية.'))return;const j=await api('/api/captain-auth/settlements/'+id+'/received',{method:'POST',body:'{}'});if(j.ok){clickFX();tell('✅ تمت التسوية بنجاح');loadAll()}else tell('❌ '+(j.error||'فشل التأكيد'))}
 function statementRowsHTML(rows=[]){return rows.map(m=>{const c=counterpart(m);return `<div class="order"><div class="order-top"><span class="status ${m.direction==='production'?'ok':'info'}">${m.direction==='production'?'📤 إنتاج':'📥 استهلاك'}</span>${movementBadge(m)}<span class="order-time">${dt(m.created_at)}</span></div><div class="order-text">${esc(movementText(m)||((m.original_raw?.messageData?.typeMessage||'').toLowerCase().includes('audio')?'🎙️ تسجيل صوتي':'—'))}${mediaHTML(m.original_raw,m.media_proxy_url,m.media_mime)}</div><div class="pair"><div class="mini"><span>${c.label}</span><b>${esc(c.name||'—')}</b><div dir="ltr" class="muted">${esc(c.phone||'')}</div></div><div class="mini"><span>القروب / الرياكشن / القيمة</span><b>${esc(m.group_name||'—')}</b><div>${esc(m.reaction||m.current_reaction||'—')} — ${money(m.amount)} د.أ</div></div></div></div>`}).join('')||'<div class="empty">لا يوجد حركات في هذا الكشف</div>'}
-function renderCurrentStatement(){if(!window.currentStatement)return;const d=state.me||{},active=state.moves.filter(x=>movementState(x)==='active');currentStatement.innerHTML=`<div class="settlement"><div class="week-head"><div><b>${d.week?'الأسبوع #'+d.week.id:'الأسبوع الحالي'}</b><div class="week-meta">${d.week?'بدأ '+dt(d.week.starts_at):'—'}</div></div><span class="status info">مفتوح</span></div><div class="week-values"><div><span>الإنتاج</span><b class="plus">${money(d.production)}</b></div><div><span>الاستهلاك</span><b class="minus">${money(d.consumption)}</b></div><div><span>الأرضية</span><b class="floor">${money(d.floor_fee)}</b></div>${balanceBreakdown(d)}<div><span>الصافي</span><b>${money(d.net)}</b></div></div><div class="callout" style="margin-top:10px">عدد الحركات المحسوبة: <b>${active.length}</b></div></div><div style="margin-top:12px">${statementRowsHTML(state.moves)}</div>`}
+function renderCurrentStatement(){if(!window.currentStatement)return;const d=state.me||{},active=state.moves.filter(x=>movementState(x)==='active');currentStatement.innerHTML=`<div class="settlement"><div class="week-head"><div><b>${d.week?'الأسبوع #'+(d.week.display_week_no??d.week.id):'الأسبوع الحالي'}</b><div class="week-meta">${d.week?'بدأ '+dt(d.week.starts_at):'—'}</div></div><span class="status info">مفتوح</span></div><div class="week-values"><div><span>الإنتاج</span><b class="plus">${money(d.production)}</b></div><div><span>الاستهلاك</span><b class="minus">${money(d.consumption)}</b></div><div><span>الأرضية</span><b class="floor">${money(d.floor_fee)}</b></div>${balanceBreakdown(d)}<div><span>الصافي</span><b>${money(d.net)}</b></div></div><div class="callout" style="margin-top:10px">عدد الحركات المحسوبة: <b>${active.length}</b></div></div><div style="margin-top:12px">${statementRowsHTML(state.moves)}</div>`}
 function renderHistory(){renderCurrentStatement();historyList.innerHTML=state.settlements.map(s=>`<div class="week-card">${settlementHTML(s,false)}<button class="btn" style="width:100%;margin-top:9px" onclick="loadWeekStatement(${s.week_id},${s.id})">🧾 فتح كشف هذا الأسبوع بالتفصيل</button></div>`).join('')||'<div class="empty">لا يوجد أسابيع مقفلة بعد</div>'}
 async function loadWeekStatement(w,settlementId=0){const j=await api('/api/captain-auth/movements?week_id='+w);if(!j.ok)return tell('تعذر تحميل كشف الأسبوع');const st=state.settlements.find(x=>Number(x.id)===Number(settlementId)||Number(x.week_id)===Number(w));const rows=j.rows||[];const old=state.moves;state.moves=rows;const prod=st?Number(st.production||0):rows.filter(x=>x.direction==='production'&&movementState(x)==='active').reduce((a,x)=>a+Number(x.amount||0),0),cons=st?Number(st.consumption||0):rows.filter(x=>x.direction==='consumption'&&movementState(x)==='active').reduce((a,x)=>a+Number(x.amount||0),0),floorFee=Number(st?.floor_fee||0),net=st?Number(st.net||0):prod-cons-floorFee;showModal('🧾 كشف الأسبوع #'+(st?.display_week_no??w),`<div class="settlement"><div class="week-values"><div><span>الإنتاج</span><b class="plus">${money(prod)}</b></div><div><span>الاستهلاك</span><b class="minus">${money(cons)}</b></div><div><span>الأرضية</span><b class="floor">${money(floorFee)}</b></div>${balanceBreakdown(st||{production:prod,consumption:cons,floor_fee:floorFee,net})}<div><span>الصافي</span><b>${money(net)}</b></div></div>${st?`<div class="week-meta" style="margin-top:8px">${dt(st.starts_at)} → ${dt(st.closed_at)}</div>`:''}</div><div style="margin-top:12px">${statementRowsHTML(rows)}</div>`);state.moves=old}
 async function openPreviousWeekStatement(){const s=state.settlements?.[0];if(!s)return tell('ما في أسبوع سابق مقفل لسا');await loadWeekStatement(s.week_id,s.id)}
 function renderActivity(){const active=state.moves.filter(x=>x.status==='active'),prodN=active.filter(x=>x.direction==='production').length,consN=active.filter(x=>x.direction==='consumption').length;const byDay={};active.forEach(x=>{const k=new Date(x.created_at).toLocaleDateString('ar-JO',{timeZone:'Asia/Amman'});byDay[k]=(byDay[k]||0)+1});const top=Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];activitySummary.innerHTML=`<div class="kv"><div class="row"><span>طلبات أنتجتها</span><b>${prodN}</b></div><div class="row"><span>طلبات أخذتها</span><b>${consN}</b></div><div class="row"><span>إجمالي الإنتاج</span><b class="plus">${money(state.me.production)} د.أ</b></div><div class="row"><span>إجمالي الاستهلاك</span><b class="minus">${money(state.me.consumption)} د.أ</b></div><div class="row"><span>أعلى يوم نشاط</span><b>${top?top[0]+' — '+top[1]+' حركة':'—'}</b></div></div>`}
 function renderNotifications(){notificationsList.innerHTML=state.notifications.map(n=>`<div class="item"><div class="bullet"></div><div><b>${esc(n.title)}</b><div class="muted" style="font-size:11px;margin-top:4px">${esc(n.body)}</div><div class="muted" style="font-size:9px;margin-top:4px">${dt(n.created_at)} ${n.is_read?'':'• جديد'}</div></div></div>`).join('')||'<div class="empty">ما في إشعارات حالياً</div>'}async function markNotificationsRead(){if(!state.notifications.some(x=>!x.is_read))return;await api('/api/captain-auth/notifications/read',{method:'POST',body:'{}'});state.notifications.forEach(x=>x.is_read=true);renderNotifications();notifDot.classList.add('hidden')}
 function objBadge(s){return s==='resolved'?'<span class="status ok">تم الحل</span>':s==='rejected'?'<span class="status off">مرفوض</span>':s==='reviewing'?'<span class="status wait">قيد المراجعة</span>':'<span class="status info">مفتوح</span>'}function renderObjections(){objectionsList.innerHTML=state.objections.map(o=>`<div class="week-card"><div class="week-head"><b>اعتراض #${o.id}</b><div style="margin-right:auto">${objBadge(o.status)}</div></div><div style="margin-top:8px">${esc(o.reason)}</div>${o.admin_note?`<div class="callout" style="margin-top:8px"><b>رد الإدارة:</b> ${esc(o.admin_note)}</div>`:''}<div class="week-meta">${dt(o.created_at)}</div></div>`).join('')||'<div class="empty">ما عندك اعتراضات</div>'}
-async function copySystemWallet(){const x=systemTransferData(),value=x.account_number;try{await navigator.clipboard.writeText(value);tell('✅ تم نسخ '+x.method_name)}catch(e){const ta=document.createElement('textarea');ta.value=value;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();tell('✅ تم نسخ '+x.method_name)}}
+async function copySystemWallet(){const x=systemTransferData(),value=x.account_number;if(!value)return tell('⚠️ الإدارة لم تضف بيانات التحويل بعد');try{await navigator.clipboard.writeText(value);tell('✅ تم نسخ '+x.method_name)}catch(e){const ta=document.createElement('textarea');ta.value=value;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();tell('✅ تم نسخ '+x.method_name)}}
 function paymentLabel(m){return {cliq:'CliQ',wallet:'محفظة إلكترونية',bank:'تحويل بنكي',cash:'كاش / يدوي',other:'طريقة أخرى'}[m]||'غير محدد'}function renderPaymentCurrent(){const d=state.me.payment_details||{};paymentCurrent.innerHTML=`<b>${paymentLabel(state.me.payment_method)}</b><div style="margin-top:6px">${Object.entries(d).map(([k,v])=>`<div>${esc(k)}: <b>${esc(v)}</b></div>`).join('')||'لا توجد تفاصيل'}</div><div class="muted" style="margin-top:6px">آخر تحديث: ${dt(state.me.payment_updated_at)}</div>`}
 function editPayment(){const d=state.me.payment_details||{};showModal('💳 تعديل طريقة التحويل',`<select id="editMethod" class="select" onchange="renderPaymentFields('edit')"><option value="cliq" ${state.me.payment_method==='cliq'?'selected':''}>CliQ</option><option value="wallet" ${state.me.payment_method==='wallet'?'selected':''}>محفظة إلكترونية</option><option value="bank" ${state.me.payment_method==='bank'?'selected':''}>تحويل بنكي</option><option value="cash" ${state.me.payment_method==='cash'?'selected':''}>كاش / يدوي</option><option value="other" ${state.me.payment_method==='other'?'selected':''}>طريقة أخرى</option></select><div id="editFields" style="margin-top:9px"></div><button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="savePayment()">حفظ</button>`);renderPaymentFields('edit');setTimeout(()=>{const map={name:'f_name',alias:'f_alias',wallet:'f_wallet',number:'f_number',bank:'f_bank',iban:'f_iban',note:'f_note',method:'f_method'};for(const[k,v]of Object.entries(d)){const e=$(map[k]);if(e)e.value=v}},0)}async function savePayment(){const m=editMethod.value,d=collectPayment();const j=await api('/api/captain-auth/profile',{method:'PATCH',body:JSON.stringify({payment_method:m,payment_details:d})});if(j.ok){hideModal();tell('✅ تم تحديث بيانات التحويل');loadAll()}else tell('❌ فشل التحديث')}
 async function changePassword(){if(!oldPw.value||changePw.value.length<6)return tell('أدخل كلمة السر الحالية والجديدة');const j=await api('/api/captain-auth/change-password',{method:'POST',body:JSON.stringify({current_password:oldPw.value,new_password:changePw.value})});if(j.ok){oldPw.value='';changePw.value='';tell('✅ تم تغيير كلمة السر')}else tell(j.error==='CURRENT_PASSWORD_WRONG'?'كلمة السر الحالية غير صحيحة':'❌ تعذر تغيير كلمة السر')}
@@ -661,35 +414,24 @@ let deferredInstall=null;window.addEventListener('beforeinstallprompt',e=>{e.pre
 function goByName(n){const b=document.querySelector(`[data-tab="${n}"]`);if(b)go(n,b)}
 async function loadExperience(){try{const [a,sec]=await Promise.all([api('/api/captain-auth/announcements'),api('/api/captain-auth/security')]);state.announcements=a.rows||[];state.security=sec.rows||[];renderAnnouncements();renderSecurity()}catch(e){}}
 function renderAnnouncements(){announcementBanner.innerHTML=(state.announcements||[]).slice(0,3).map(a=>`<div class="announce ${a.important?'important':''}"><b>${a.important?'📢 ':''}${esc(a.title)}</b><div class="muted" style="margin-top:4px">${esc(a.body)}</div></div>`).join('')}
-function renderSecurity(){const p=document.getElementById('securityBox');if(!p)return;p.innerHTML=(state.security||[]).slice(0,3).map(x=>`<div class="row"><span>${dt(x.created_at)}</span><b>${esc((x.user_agent||'جهاز').split(' ')[0])}</b></div>`).join('')||'—'}
+function deviceName(ua=''){ua=String(ua);if(/iPhone|iPad/i.test(ua))return '📱 iPhone / iPad';if(/Android/i.test(ua))return '📱 Android';if(/Windows/i.test(ua))return '💻 Windows';if(/Mac OS/i.test(ua))return '💻 Mac';return '🖥️ جهاز'}
+function renderSecurity(){const p=document.getElementById('securityBox');if(!p)return;p.innerHTML=(state.security||[]).slice(0,4).map(x=>`<div class="row"><span class="muted">${dt(x.created_at)}</span><b>${deviceName(x.user_agent)}</b></div>`).join('')||'<div class="empty">—</div>'}
 async function logoutAllDevices(){if(!confirm('تسجيل خروج حسابك من جميع الأجهزة؟'))return;const j=await api('/api/captain-auth/logout-all',{method:'POST',body:'{}'});if(j.ok){localStorage.removeItem('amman_captain_token');location.reload()}}
-function weeklyCinema(){const s=state.settlements?.[0];if(!s)return;const key='ammanWeekSeen:'+s.id;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');setTimeout(()=>{clickFX('login');const n=Number(s.net);showModal('✦ تم إغلاق جرد الأسبوع',`<div style="text-align:center;padding:10px"><div style="font-size:13px;color:#aaa">نتيجة الأسبوع</div><div style="font-size:34px;font-weight:1000;margin:12px;color:${n>=0?'#55e39b':'#ff6767'}">${n>0?'إلك ':n<0?'عليك ':''}${money(Math.abs(n))} د.أ</div><button class="btn btn-primary" onclick="hideModal();goByName('settlement')">فتح التسوية 💰</button></div>`);},700)}
-function digitalReceipt(s){return `AD-W${s.week_id}-${String(s.id).padStart(4,'0')}`}
+function weeklyCinema(){const s=state.settlements?.[0];if(!s)return;const key='ammanWeekSeen:'+s.id;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');setTimeout(()=>{clickFX('login');const n=Number(s.net);showModal('✦ تم إغلاق جرد الأسبوع',`<div style="text-align:center;padding:10px"><div style="font-size:13px;color:#aaa">نتيجة الأسبوع</div><div class="amount ${n>=0?'plus':'minus'}" style="margin:12px">${n>0?'إلك ':n<0?'عليك ':''}${money(Math.abs(n))} د.أ</div><button class="btn btn-primary" onclick="hideModal();goByName('settlement')">فتح التسوية 💰</button></div>`);},700)}
 // augment the existing all-data load without changing accounting
-const _loadAll=loadAll;loadAll=async function(){const ok=await _loadAll();if(!ok)return false;await loadExperience();weeklyCinema();document.querySelectorAll('.settlement').forEach((el,i)=>{const s=state.settlements?.[i]||state.settlements?.[0];if(s&&!el.querySelector('.receipt'))el.insertAdjacentHTML('beforeend',`<div class="week-meta receipt">🧾 رقم التسوية: ${digitalReceipt(s)}</div>`)});return true};
+const _loadAll=loadAll;loadAll=async function(){const ok=await _loadAll();if(!ok)return false;await loadExperience();weeklyCinema();return true};
 // connectivity state
 window.addEventListener('online',()=>{if(window.liveState)liveState.innerHTML='<i class="live-dot"></i> LIVE'});window.addEventListener('offline',()=>{if(window.liveState)liveState.textContent='● OFFLINE'});
 
 
-function legacyTone(kind='success'){
-  if(!clickSoundOn)return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);const now=ctx.currentTime;o.type='sine';o.frequency.setValueAtTime(kind==='notify'?560:420,now);o.frequency.exponentialRampToValueAtTime(kind==='notify'?760:620,now+.14);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.035,now+.025);g.gain.exponentialRampToValueAtTime(.0001,now+.22);o.start(now);o.stop(now+.24)}catch(e){}
-}
 function bindClickSignature(){document.querySelectorAll('.brand img,.logo').forEach(img=>{if(img.dataset.sig)return;img.dataset.sig='1';img.addEventListener('click',()=>{img.classList.add('amman-signature');clickFX('transition');setTimeout(()=>img.classList.remove('amman-signature'),520)})})}
-const _tell=tell;tell=function(msg){_tell(msg);if(/^✅|تمت|تم /.test(String(msg||'')))clickTone('notify')}
 setTimeout(bindClickSignature,200);
 
 </script>
 
 <footer class="amman-footer"><strong>AMMAN DELIVERY</strong> <span aria-hidden="true">•</span> نظام إدارة التوصيل والحسابات</footer>
 
-<script src="/assets/amman-captain-v7.js?v=5"></script>
-
-<script defer src="/assets/amman-premium.js?v=4"></script>
-<script defer src="/assets/amman-motion.js?v=2"></script>
-<script defer src="/assets/amman-login-deluxe.js?v=1"></script>
-<script defer src="/assets/amman-motion-v3.js?v=2"></script>
-<script defer src="/assets/amman-motion-real.js?v=1"></script>
-<script defer src="/assets/amman-login-loading.js?v=1"></script>
+<script src="/assets/ui/captain-shell.js?v=1"></script>
 <script>
 // Keep the displayed account in sync with the server without reloading the page.
 // Poll only while the captain dashboard is visible. Never derive a balance locally.
@@ -727,6 +469,9 @@ setTimeout(bindClickSignature,200);
   window.addEventListener('focus',sync);
 })();
 </script>
-<script src="/assets/amman-intro.js?v=1"></script>
+<script>
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')hideModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideModal()});
+</script>
+<script src="/assets/ui/amman-fx.js?v=1"></script>
 </body></html>
-

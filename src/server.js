@@ -1787,7 +1787,7 @@ app.get('/api/admin/weekly/archive',auth,async(req,res)=>{
 });
 // Trash is a visibility-only change. Never cascade-delete settlements or adjust balances.
 app.get('/api/admin/weekly/trash',auth,async(req,res)=>{
-  try{const q=await pool.query(`SELECT id,starts_at,closed_at,trashed_at FROM accounting_weeks WHERE status='closed' AND trashed_at IS NOT NULL ORDER BY trashed_at DESC LIMIT 200`);res.json({ok:true,rows:q.rows});}
+  try{const q=await pool.query(`SELECT id,starts_at,closed_at,trashed_at,(SELECT COUNT(*)::int FROM accounting_weeks aw WHERE aw.id<=accounting_weeks.id) AS display_week_no FROM accounting_weeks WHERE status='closed' AND trashed_at IS NOT NULL ORDER BY trashed_at DESC LIMIT 200`);res.json({ok:true,rows:q.rows});}
   catch(e){res.status(500).json({ok:false,error:'TRASH_LOAD_FAILED'});}
 });
 app.post('/api/admin/weekly/:id/trash',auth,async(req,res)=>{
@@ -2583,6 +2583,7 @@ app.post('/api/captain-auth/onboarding',captainAuth,async(req,res)=>{
 app.get('/api/captain-auth/me',captainAuth,captainReady,async(req,res)=>{
   try{
     const p=req.user.phone, w=await getOpenWeek(), rows=await weeklyRows(w.id), x=rows.find(v=>v.phone===p);
+    w.display_week_no=(await pool.query('SELECT COUNT(*)::int AS n FROM accounting_weeks WHERE id<=$1',[w.id])).rows[0].n;
     const cq=await pool.query(`SELECT name,phone,active,status_reason,status_checked_at,last_group_seen_at,password_changed,onboarding_completed,payment_method,payment_details,payment_updated_at,last_login_at FROM captains WHERE phone=$1`,[p]);
     if(!cq.rowCount||!x)return res.status(404).json({ok:false,error:'CAPTAIN_NOT_FOUND'});
     const latest=await pool.query(`SELECT s.*,w.starts_at,w.closed_at,
