@@ -2,6 +2,7 @@
 // This module never uses current-week net balance and never exposes amounts to WhatsApp.
 const { wahaRequest, wahaConfig } = require('./waha');
 const { normalizePhone } = require('./utils');
+const { pool } = require('./db');
 
 async function hasUnsettledClosedDebt(client, phone) {
   // Settlement grace starts Thursday and ends Friday at 20:00 Amman time.
@@ -22,7 +23,54 @@ async function hasUnsettledClosedDebt(client, phone) {
   return Number(result.rows?.[0]?.unpaid_net ?? 0) < -0.75;
 }
 
-async function removeBlockedClaim({ groupId, messageId, participant }) {
+
+async function sendDebtReminder({session,groupId,messageId,participant,captainPhone}) {
+  // Use the accounting phone, never the digits of a WhatsApp hidden LID.
+  const phone=normalizePhone(captainPhone||participant);
+  if(!/^\d{10,15}$/.test(phone))return {warningSent:false,reason:'PHONE_NOT_RESOLVED'};
+  const key='debt-reminder:'+groupId+':'+messageId;
+  const value={state:'attempting',groupId,messageId,captainPhone:phone};
+  // Claim before network I/O: duplicated events/restarts cannot send twice.
+  const claimed=await pool.query(
+    'INSERT INTO runtime_status(key,value) VALUES($1,$2::jsonb) ON CONFLICT(key) DO NOTHING RETURNING key',
+    [key,JSON.stringify(value)]
+  );
+  if(!claimed.rowCount)return {warningSent:false,reason:'ALREADY_HANDLED'};
+  const cooldown=await pool.query(`
+    INSERT INTO runtime_status(key,value) VALUES($1,'{}'::jsonb)
+    ON CONFLICT(key) DO UPDATE SET updated_at=now()
+      WHERE runtime_status.updated_at<=now()-interval '5 minutes'
+    RETURNING key
+  `,['debt-reminder-cooldown:'+groupId+':'+phone]);
+  if(!cooldown.rowCount){
+    await pool.query('UPDATE runtime_status SET value=$2::jsonb,updated_at=now() WHERE key=$1',
+      [key,JSON.stringify({...value,state:'cooldown'})]);
+    return {warningSent:false,reason:'COOLDOWN'};
+  }
+  const text=[
+    '⚠️ @'+phone,
+    'عليك مستحقات من أسابيع مسكّرة. يرجى تسديدها لتتمكن من استلام الطلبات.',
+    'راجع حسابك أو تواصل مع الإدارة لتسوية المستحقات.',
+    'https://amman-delivery.dropcodejo.com/captain'
+  ].join('\n');
+  try{
+    const sent=await wahaRequest('/api/sendText',{method:'POST',timeout:10000,
+      body:{session,chatId:groupId,text,mentions:[phone+'@s.whatsapp.net']}});
+    if(sent?.error||sent?.ok===false)throw new Error('AMMAN_DEBT_REMINDER_SEND_REJECTED');
+  }catch(error){
+    // A timeout can mean WhatsApp accepted the message. Retain the claim and
+    // cooldown; a replay must not blindly resend it or repeat the deletion.
+    const state=!error.status||error.status>=500?'uncertain':'failed';
+    await pool.query('UPDATE runtime_status SET value=$2::jsonb,updated_at=now() WHERE key=$1',
+      [key,JSON.stringify({...value,state,error:String(error.message||error).slice(0,250)})]);
+    throw error;
+  }
+  await pool.query('UPDATE runtime_status SET value=$2::jsonb,updated_at=now() WHERE key=$1',
+    [key,JSON.stringify({...value,state:'sent'})]);
+  return {warningSent:true};
+}
+
+async function removeBlockedClaim({ groupId, messageId, participant, captainPhone }) {
   const cfg = wahaConfig();
   if (!cfg.session) throw new Error('AMMAN_MODERATION_SESSION_MISSING');
   if (!groupId.endsWith('@g.us')) throw new Error('AMMAN_MODERATION_NOT_GROUP');
@@ -42,7 +90,17 @@ async function removeBlockedClaim({ groupId, messageId, participant }) {
     throw new Error('AMMAN_MODERATION_DELETE_REJECTED');
   const deleteMs=Date.now()-deleteStartedAt;
   console.info('AMMAN DEBT DELETE ACCEPTED',{messageId,deleteMs});
+  try{
+    const reminder=await sendDebtReminder({session:cfg.session,groupId,messageId,participant,captainPhone});
+    return {deleted:true,...reminder};
+  }catch(error){
+    // The claim stays blocked and its deletion remains successful even if the
+    // reminder fails. Record the failure without replaying accounting/deletion.
+    console.error('AMMAN DEBT REMINDER FAILED',{groupId,messageId,error:String(error.message||error).slice(0,250)});
+    return {deleted:true,warningSent:false,reason:'SEND_FAILED'};
+  }
 
 }
 
 module.exports = {hasUnsettledClosedDebt, removeBlockedClaim};
+

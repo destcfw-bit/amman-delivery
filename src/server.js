@@ -448,7 +448,7 @@ app.get('/captain',(req,res)=>{
 app.get('/health', async (req,res)=>{
   try{
     const q=await pool.query('SELECT now() AS now');
-    res.json({ok:true,service:'AMMAN DELIVERY High Load',db:true,mode:SITE_MODE,time:q.rows[0].now});
+    res.json({ok:true,service:'AMMAN DELIVERY High Load',db:true,mode:SITE_MODE,time:q.rows[0].now,debtReminder:'group-after-delete-v1'});
   }catch(e){res.status(500).json({ok:false,error:e.message});}
 });
 
@@ -3132,4 +3132,5 @@ const port=Number(process.env.PORT||3000);
     setInterval(negativeRemovalTick,1500).unref();
   }
 })().catch(e=>{console.error(e);process.exit(1);});
+
 
