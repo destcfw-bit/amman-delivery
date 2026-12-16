@@ -12,20 +12,28 @@ function handler(route,context){
  return result;
 }
 function response(){return {code:200,status(code){this.code=code;return this},json(body){this.body=body;return this}}}
+function closeFn(context){
+ const start=source.indexOf('async function closeAccountingWeek(');
+ assert.ok(start>=0,'closeAccountingWeek missing');
+ const end=source.indexOf('\n}\n',start)+2;
+ return vm.runInNewContext('('+source.slice(start,end)+')',{...context});
+}
 test('stale/repeated close rolls back before changing balances',async()=>{
  const queries=[];let released=false;
- const c={async query(q){queries.push(q);return q.includes('SELECT * FROM accounting_weeks')?{rowCount:1,rows:[{id:8}]}:{rowCount:0,rows:[]}},release(){released=true}};
- const fn=handler('/api/admin/weekly/close',{pool:{connect:async()=>c}});const res=response();
- await fn({body:{expected_week_id:7}},res);
- assert.equal(res.code,409);assert.equal(res.body.error,'WEEK_CHANGED');
+ const c={async query(q){queries.push(q);return q.includes('FROM accounting_weeks')?{rowCount:1,rows:[{id:8}]}:{rowCount:0,rows:[]}},release(){released=true}};
+ const result=await closeFn({pool:{connect:async()=>c}})({expectedWeekId:7});
+ assert.equal(result.ok,false);assert.equal(result.error,'WEEK_CHANGED');
  assert.ok(queries[1].includes('pg_advisory_xact_lock'));
  assert.equal(queries.at(-1),'ROLLBACK');assert.ok(released);
  assert.ok(!queries.some(q=>/^\s*(INSERT|UPDATE|DELETE)\b/.test(q)));
 });
 test('missing week cannot close',async()=>{
- const c={query:async()=>({rowCount:0,rows:[]}),release(){}};const res=response();
- await handler('/api/admin/weekly/close',{pool:{connect:async()=>c}})({body:{expected_week_id:1}},res);
- assert.equal(res.code,409);assert.equal(res.body.error,'NO_OPEN_WEEK');
+ const c={query:async()=>({rowCount:0,rows:[]}),release(){}};
+ const result=await closeFn({pool:{connect:async()=>c}})({expectedWeekId:1});
+ assert.equal(result.ok,false);assert.equal(result.error,'NO_OPEN_WEEK');
+});
+test('close route returns 409 for refused closes',()=>{
+ assert.match(source,/app\.post\('\/api\/admin\/weekly\/close'[^\n]*closeAccountingWeek\([^\n]*status\(result\.ok\?200:409\)/);
 });
 for(const action of ['trash','restore'])test(action+' changes only archive visibility and logs action',async()=>{
  const queries=[],audits=[];const res=response();

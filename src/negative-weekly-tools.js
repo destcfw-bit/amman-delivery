@@ -65,7 +65,7 @@ module.exports = function setupNegativeWeeklyTools({app,pool,auth,getOpenWeek,we
   app.get('/api/admin/negative-weeks',adminOnly,async(req,res)=>{
     try{
       await ensureTable();
-      const q=await pool.query("SELECT id,starts_at,closed_at,status FROM accounting_weeks WHERE trashed_at IS NULL AND status IN ('open','closed') ORDER BY id DESC LIMIT 150");
+      const q=await pool.query("SELECT id,starts_at,closed_at,status,(SELECT COUNT(*)::int FROM accounting_weeks aw WHERE aw.id<=accounting_weeks.id) AS display_week_no FROM accounting_weeks WHERE trashed_at IS NULL AND status IN ('open','closed') ORDER BY id DESC LIMIT 150");
       res.set('Cache-Control','no-store').json({ok:true,rows:q.rows});
     }catch(e){routeError(res,e,'NEGATIVE_WEEKS_FAILED')}
   });
