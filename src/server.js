@@ -2905,8 +2905,8 @@ async function runWeeklyMembershipJobs(){
 
 
 function weeklyLocalClock(now=new Date()){
-  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
-  return {date:p.year+'-'+p.month+'-'+p.day,weekday:p.weekday,hour:Number(p.hour)};
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).map(x=>[x.type,x.value]));
+  return {date:p.year+'-'+p.month+'-'+p.day,weekday:p.weekday,hour:Number(p.hour),minute:Number(p.minute)};
 }
 function announcementCaptainName(value){
   // Never expose phone numbers, including automatically generated placeholder names.
@@ -2925,7 +2925,7 @@ async function queueWeeklyAnnouncement(db,key,weekId){
 }
 async function runScheduledWeeklyClose(){
   const clock=weeklyLocalClock();
-  if(clock.weekday!=='Thu'||clock.hour<22)return;
+  if(clock.weekday!=='Thu'||clock.hour*60+clock.minute<1350)return;
   const db=await pool.connect();let locked=false;
   try{
     locked=(await db.query('SELECT pg_try_advisory_lock(71405291) AS locked')).rows[0].locked;
