@@ -384,6 +384,21 @@ async function ensureOldBalanceCarry(client,weekId){
   INSERT INTO audit_log(action,details)
   SELECT 'expired_weekly_debt_waived',jsonb_build_object('settlement_id',id,'previous_net',before_net,'previous_old_balance',before_old,'new_net',net,'open_week_id',$1::bigint)
   FROM changed`,[weekId,prev.rows[0].id]);
+  // Reconcile existing mirrors even when the source was corrected on an earlier request.
+  await client.query(`WITH stale AS (
+    SELECT wc.id,wc.amount AS previous_amount,
+      CASE WHEN s.status IN ('settled','carried_forward') OR w.trashed_at IS NOT NULL OR s.week_id<>$2 THEN 0
+           ELSE LEAST(wc.amount,GREATEST(0,-s.net)) END AS corrected_amount
+    FROM weekly_charges wc JOIN weekly_settlements s ON s.id=wc.source_settlement_id
+    JOIN accounting_weeks w ON w.id=s.week_id
+    WHERE wc.week_id=$1 AND wc.charge_type='old_balance'
+  ), changed AS (
+    UPDATE weekly_charges wc SET amount=stale.corrected_amount FROM stale
+    WHERE wc.id=stale.id AND wc.amount<>stale.corrected_amount
+    RETURNING wc.id,stale.previous_amount,wc.amount
+  )
+  INSERT INTO audit_log(action,details)
+  SELECT 'weekly_carry_reconciled',jsonb_build_object('charge_id',id,'previous_amount',previous_amount,'new_amount',amount,'week_id',$1::bigint) FROM changed`,[weekId,prev.rows[0].id]);
   const ins=await client.query(`INSERT INTO weekly_charges(week_id,captain_phone,charge_type,amount,note,source_settlement_id)
     SELECT $1,s.captain_phone,'old_balance',ABS(s.net),$3,s.id
     FROM weekly_settlements s
