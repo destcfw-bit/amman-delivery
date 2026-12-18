@@ -364,6 +364,26 @@ async function ensureOldBalanceCarry(client,weekId){
   if(!wq.rowCount||wq.rows[0].status!=='open')return 0;
   const prev=await client.query(`SELECT id FROM accounting_weeks WHERE status='closed' AND id<$1 ORDER BY id DESC LIMIT 1`,[weekId]);
   if(!prev.rowCount)return 0;
+  // Waive inherited debt on the latest closed settlement, retaining its own weekly debt.
+  await client.query(`WITH candidates AS (
+    SELECT s.id,s.net AS before_net,s.old_balance AS before_old,
+      LEAST(0,s.net+s.old_balance) AS after_net
+    FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id
+    WHERE s.week_id=$2 AND w.trashed_at IS NULL AND s.net<0 AND s.old_balance>0
+      AND s.status='pending'
+    AND NOT EXISTS (SELECT 1 FROM settlement_proofs p WHERE p.settlement_id=s.id)
+    FOR UPDATE OF s
+  ), changed AS (
+    UPDATE weekly_settlements s SET net=c.after_net,old_balance=0,updated_at=now()
+    FROM candidates c WHERE s.id=c.id RETURNING s.id,c.before_net,c.before_old,s.net
+  ), mirrored AS (
+    UPDATE weekly_charges wc SET amount=ABS(c.net)
+    FROM changed c WHERE wc.source_settlement_id=c.id AND wc.week_id=$1 AND wc.charge_type='old_balance'
+    RETURNING wc.id
+  )
+  INSERT INTO audit_log(action,details)
+  SELECT 'expired_weekly_debt_waived',jsonb_build_object('settlement_id',id,'previous_net',before_net,'previous_old_balance',before_old,'new_net',net,'open_week_id',$1::bigint)
+  FROM changed`,[weekId,prev.rows[0].id]);
   const ins=await client.query(`INSERT INTO weekly_charges(week_id,captain_phone,charge_type,amount,note,source_settlement_id)
     SELECT $1,s.captain_phone,'old_balance',ABS(s.net),$3,s.id
     FROM weekly_settlements s
@@ -2401,7 +2421,7 @@ app.post('/api/admin/weekly/:id/reopen',auth,async(req,res)=>{
 // Captain-facing weekly amounts exclude debt inherited from older closed weeks.
 function captainVisibleSettlement(row){
   if(!row)return null;
-  return {...row,old_balance:0,net:Number((Number(row.net||0)+Number(row.old_balance||0)).toFixed(3))};
+  return {...row,old_balance:0,net:Number(row.net||0)<0?Math.min(0,Number((Number(row.net||0)+Number(row.old_balance||0)).toFixed(3))):Number(row.net||0)};
 }
 function captainVisibleOpen(row,latest){
   const old=Number(row.old_balance||0);
