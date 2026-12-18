@@ -2398,6 +2398,16 @@ app.post('/api/admin/weekly/:id/reopen',auth,async(req,res)=>{
   }catch(e){await c.query('ROLLBACK');res.status(500).json({ok:false,error:'WEEK_REOPEN_FAILED',message:e.message});}finally{c.release();}
 });
 
+// Captain-facing weekly amounts exclude debt inherited from older closed weeks.
+function captainVisibleSettlement(row){
+  if(!row)return null;
+  return {...row,old_balance:0,net:Number((Number(row.net||0)+Number(row.old_balance||0)).toFixed(3))};
+}
+function captainVisibleOpen(row,latest){
+  const old=Number(row.old_balance||0);
+  const visible=latest&&latest.status!=='settled'&&latest.status!=='carried_forward'?Math.min(old,Math.max(0,-captainVisibleSettlement(latest).net)):0;
+  return {...row,old_balance:visible,net:Number((Number(row.net||0)+old-visible).toFixed(3))};
+}
 app.get('/api/captain/:phone',captainRouteAuth,async(req,res)=>{
   try{
     const p=normalizePhone(req.params.phone), w=await getOpenWeek(), rows=await weeklyRows(w.id), x=rows.find(v=>v.phone===p);
@@ -2408,7 +2418,8 @@ app.get('/api/captain/:phone',captainRouteAuth,async(req,res)=>{
         EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
       FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id
       WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 1`,[p]);
-    res.json({ok:true,data:{captain_phone:x.phone,name:x.name,production:x.production,consumption:x.consumption,floor_fee:x.floor_fee,old_balance:x.old_balance,net:x.net,active:x.active,status_reason:x.status_reason,last_group_seen_at:x.last_group_seen_at,week:w,latest_settlement:latest.rows[0]||null}});
+    const visible=captainVisibleOpen(x,latest.rows[0]);
+    res.json({ok:true,data:{captain_phone:x.phone,name:x.name,production:x.production,consumption:x.consumption,floor_fee:x.floor_fee,old_balance:visible.old_balance,net:visible.net,active:x.active,status_reason:x.status_reason,last_group_seen_at:x.last_group_seen_at,week:w,latest_settlement:captainVisibleSettlement(latest.rows[0])}});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_SUMMARY_FAILED',message:e.message});}
 });
 
@@ -2482,7 +2493,7 @@ app.get('/api/captain/:phone/settlements',captainRouteAuth,async(req,res)=>{
         EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
       FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id
       WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 100`,[p]);
-    res.json({ok:true,captain:cap.rows[0],rows:r.rows});
+    res.json({ok:true,captain:cap.rows[0],rows:r.rows.map(captainVisibleSettlement)});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_SETTLEMENTS_FAILED',message:e.message});}
 });
 
@@ -2592,7 +2603,8 @@ app.get('/api/captain-auth/me',captainAuth,captainReady,async(req,res)=>{
       EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
       FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 1`,[p]);
     const systemTransfer=await getSystemTransferSettings();
-    res.json({ok:true,data:{...cq.rows[0],production:x.production,consumption:x.consumption,floor_fee:x.floor_fee,old_balance:x.old_balance,net:x.net,week:w,latest_settlement:latest.rows[0]||null,system_transfer:systemTransfer}});
+    const visible=captainVisibleOpen(x,latest.rows[0]);
+    res.json({ok:true,data:{...cq.rows[0],production:x.production,consumption:x.consumption,floor_fee:x.floor_fee,old_balance:visible.old_balance,net:visible.net,week:w,latest_settlement:captainVisibleSettlement(latest.rows[0]),system_transfer:systemTransfer}});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_ME_FAILED',message:e.message});}
 });
 
@@ -2727,7 +2739,7 @@ app.get('/api/captain-auth/settlements',captainAuth,captainReady,async(req,res)=
       EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='admin_to_captain') admin_proof,
       EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
       FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 100`,[p]);
-    res.json({ok:true,rows:r.rows});
+    res.json({ok:true,rows:r.rows.map(captainVisibleSettlement)});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_SETTLEMENTS_FAILED',message:e.message});}
 });
 
