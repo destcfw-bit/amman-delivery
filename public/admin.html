@@ -820,9 +820,18 @@ async function hydrateProofThumbs(){
  await Promise.all(imgs.map(async img=>{try{img.src=await proofBlobUrl(img.dataset.proofId,img.dataset.proofDir);img.dataset.loaded='1'}catch(_){img.alt='تعذر عرض صورة الحوالة';img.style.opacity='.45'}}));
 }
 async function viewProof(id,direction){
- const w=window.open('about:blank','_blank');
- try{const url=await proofBlobUrl(id,direction);if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();tell('❌ تعذر فتح صورة الحوالة')}
+ try{
+  const url=await proofBlobUrl(id,direction);
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px';
+  const close=document.createElement('button');close.textContent='✕ إغلاق الصورة';close.style.cssText='background:white;color:black;padding:12px 24px;border-radius:12px;border:0;font-size:16px';
+  const img=document.createElement('img');img.style.cssText='max-width:100%;max-height:80vh;object-fit:contain;background:white';img.src=url;
+  close.onclick=()=>{overlay.remove();URL.revokeObjectURL(url)};
+  img.onerror=()=>{close.click();tell('❌ تعذر عرض صورة الحوالة')};
+  overlay.append(close,img);document.body.appendChild(overlay);
+ }catch(e){tell('❌ تعذر فتح صورة الحوالة')}
 }
+
 async function uploadAdminProof(id,input){
  const f=input.files?.[0];if(!f)return;
  if(!confirm('رفع صورة الحوالة لهذا الكابتن؟')){input.value='';return}
@@ -833,29 +842,37 @@ async function uploadAdminProof(id,input){
 async function markTransferred(id,btn){
  if(!confirm('✅ تأكيد أنك حوّلت المبلغ للكابتن؟\n\nسينتقل اسم الكابتن إلى قائمة «تمت التسوية»، وستبقى أنت في قائمتك الحالية.'))return;
  if(btn){btn.disabled=true;btn.textContent='⏳ جاري التأكيد...';}
+ try{
  const j=await api('/api/admin/weekly/settlements/'+id+'/mark-transferred',{method:'POST',body:'{}'});
  if(j.ok){
   tell('✅ تم تأكيد التحويل ونقل الكابتن إلى المنتهية');
-  await loadAll();await openWeek(openedWeekId);await loadArchive();
+  if(btn){btn.textContent='✅ تمت التسوية';btn.disabled=true;}
+   await openWeek(openedWeekId);
+   void Promise.allSettled([loadAll(),loadArchive()]);
  }else{
   if(btn){btn.disabled=false;btn.textContent='✅ تم التحويل';}
   tell('❌ '+(j.message||j.error||'فشل تأكيد التحويل'));
  }
+ }catch(e){tell('⚠️ تعذر تحديث القائمة؛ تحقق من حالة التسوية قبل إعادة المحاولة');}
+ finally{if(btn&&btn.isConnected&&btn.textContent!=='✅ تمت التسوية'){btn.disabled=false;btn.textContent="✅ تم التحويل";}}
 }
 async function markReceived(id,btn){
  if(!confirm('✅ تأكيد استلام المبلغ من الكابتن؟\n\nبعد التأكيد سيختفي من قائمة «عليهم إلنا» وينتقل اسمه إلى «التسويات المنتهية» وتبقى أنت في قائمتك الحالية.'))return;
  if(btn){btn.disabled=true;btn.textContent='⏳ جاري النقل...'}
+ try{
  const j=await api('/api/admin/weekly/settlements/'+id+'/mark-received',{method:'POST',body:'{}'});
  if(j.ok){
    const carryMsg=Number(j.cleared_old_balance||0)>0?` — وانشال ${money(j.cleared_old_balance)} د.أ من «الرصيد القديم» بالأسبوع الحالي`:'';
    tell((j.had_proof?'✅ تم الاستلام وحذف صورة الحوالة ونقل الكابتن للمنتهية':'✅ تم الاستلام ونقل الكابتن للمنتهية (بدون صورة حوالة)')+carryMsg);
-   await loadAll();
+   if(btn){btn.textContent='✅ تمت التسوية';btn.disabled=true;}
    await openWeek(openedWeekId);
-   await loadArchive();
+   void Promise.allSettled([loadAll(),loadArchive()]);
  }else{
    if(btn){btn.disabled=false;btn.textContent='✅ تم الاستلام'}
    tell('❌ '+(j.message||j.error||'فشل تأكيد الاستلام'));
  }
+ }catch(e){tell('⚠️ تعذر تحديث القائمة؛ تحقق من حالة التسوية قبل إعادة المحاولة');}
+ finally{if(btn&&btn.isConnected&&btn.textContent!=='✅ تمت التسوية'){btn.disabled=false;btn.textContent="✅ تم الاستلام ونقله للمنتهية";}}
 }
 function copyPlainTextForMobile(value){
  const area=document.createElement('textarea');area.value=value;
