@@ -1931,6 +1931,8 @@ app.post('/api/admin/weekly/settlements/:id/mark-received',auth,async(req,res)=>
   let settled=null,hadProof=false,clearedCarry=null;
   try{
     await c.query('BEGIN');
+    await c.query("SET LOCAL lock_timeout = '4s'");
+    await c.query("SET LOCAL statement_timeout = '12s'");
     const q=await c.query(`SELECT * FROM weekly_settlements WHERE id=$1 FOR UPDATE`,[req.params.id]);
     if(!q.rowCount){await c.query('ROLLBACK');return res.status(404).json({ok:false,error:'NOT_FOUND'});}
     const s=q.rows[0];
@@ -1964,11 +1966,12 @@ app.post('/api/admin/weekly/settlements/:id/mark-received',auth,async(req,res)=>
   }finally{c.release();}
 
   // Post-commit side effects only.
-  try{await notifyCaptain(pool,settled.captain_phone,'success','تم استلام حوالتك','أكدت الإدارة استلام المبلغ وتمت التسوية.',{settlement_id:settled.id,amount:Math.abs(Number(settled.net))});}catch(e){console.error('SETTLEMENT NOTIFY ERROR',e.message)}
+  void (async()=>{try{await notifyCaptain(pool,settled.captain_phone,'success','تم استلام حوالتك','أكدت الإدارة استلام المبلغ وتمت التسوية.',{settlement_id:settled.id,amount:Math.abs(Number(settled.net))});}catch(e){console.error('SETTLEMENT NOTIFY ERROR',e.message)}
   try{await audit('CAPTAIN_PAYMENT_RECEIVED',{
     settlement_id:settled.id,phone:settled.captain_phone,amount:Math.abs(Number(settled.net)),had_proof:hadProof,
     cleared_old_balance:clearedCarry?Number(clearedCarry.amount):0,cleared_from_week:clearedCarry?Number(clearedCarry.week_id):null
   });}catch(e){console.error('SETTLEMENT AUDIT ERROR',e.message)}
+  })().catch(e=>console.error('SETTLEMENT SIDE EFFECT',e.message));
   res.set('Cache-Control','no-store');
   res.json({ok:true,moved_to_completed:true,had_proof:hadProof,status:'settled',row:settled,
     cleared_old_balance:clearedCarry?Number(clearedCarry.amount):0,cleared_from_week:clearedCarry?Number(clearedCarry.week_id):null});
@@ -1978,6 +1981,8 @@ app.post('/api/admin/weekly/settlements/:id/mark-transferred',auth,async(req,res
  const c=await pool.connect();let settled;
  try{
   await c.query('BEGIN');
+    await c.query("SET LOCAL lock_timeout = '4s'");
+    await c.query("SET LOCAL statement_timeout = '12s'");
   const q=await c.query('SELECT * FROM weekly_settlements WHERE id=$1 FOR UPDATE',[req.params.id]);
   if(!q.rowCount){await c.query('ROLLBACK');return res.status(404).json({ok:false,error:'NOT_FOUND'});}
   const x=q.rows[0];
@@ -1988,9 +1993,10 @@ app.post('/api/admin/weekly/settlements/:id/mark-transferred',auth,async(req,res
   settled=updated.rows[0];
   await c.query('COMMIT');
  }catch(e){try{await c.query('ROLLBACK')}catch(_){}return res.status(500).json({ok:false,error:'MARK_TRANSFERRED_FAILED',message:e.message});}finally{c.release();}
- try{await notifyCaptain(pool,settled.captain_phone,'success','تم تحويل مستحقاتك','أكدت الإدارة تحويل مستحقاتك وتمت التسوية.',{settlement_id:settled.id,amount:Number(settled.net)});}catch(e){console.error('MARK TRANSFER NOTIFY ERROR',e.message)}
+ void (async()=>{try{await notifyCaptain(pool,settled.captain_phone,'success','تم تحويل مستحقاتك','أكدت الإدارة تحويل مستحقاتك وتمت التسوية.',{settlement_id:settled.id,amount:Number(settled.net)});}catch(e){console.error('MARK TRANSFER NOTIFY ERROR',e.message)}
  try{await audit('ADMIN_TRANSFER_CONFIRMED',{settlement_id:settled.id,phone:settled.captain_phone,amount:Number(settled.net)});}catch(e){console.error('MARK TRANSFER AUDIT ERROR',e.message)}
- res.set('Cache-Control','no-store');res.json({ok:true,status:'settled',moved_to_completed:true,row:settled});
+ })().catch(e=>console.error('SETTLEMENT SIDE EFFECT',e.message));
+  res.set('Cache-Control','no-store');res.json({ok:true,status:'settled',moved_to_completed:true,row:settled});
 });
 app.post('/api/admin/weekly/settlements/:id/transfer-proof',auth,upload.single('proof'),async(req,res)=>{
   try{
