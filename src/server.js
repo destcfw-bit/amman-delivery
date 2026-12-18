@@ -2407,7 +2407,7 @@ app.get('/api/captain/:phone',captainRouteAuth,async(req,res)=>{
         EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='admin_to_captain') admin_proof,
         EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
       FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id
-      WHERE s.captain_phone=$1 AND w.trashed_at IS NULL ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 1`,[p]);
+      WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 1`,[p]);
     res.json({ok:true,data:{captain_phone:x.phone,name:x.name,production:x.production,consumption:x.consumption,floor_fee:x.floor_fee,old_balance:x.old_balance,net:x.net,active:x.active,status_reason:x.status_reason,last_group_seen_at:x.last_group_seen_at,week:w,latest_settlement:latest.rows[0]||null}});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_SUMMARY_FAILED',message:e.message});}
 });
@@ -2481,7 +2481,7 @@ app.get('/api/captain/:phone/settlements',captainRouteAuth,async(req,res)=>{
         EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='admin_to_captain') admin_proof,
         EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
       FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id
-      WHERE s.captain_phone=$1 AND w.trashed_at IS NULL ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 100`,[p]);
+      WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 100`,[p]);
     res.json({ok:true,captain:cap.rows[0],rows:r.rows});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_SETTLEMENTS_FAILED',message:e.message});}
 });
@@ -2590,7 +2590,7 @@ app.get('/api/captain-auth/me',captainAuth,captainReady,async(req,res)=>{
       (SELECT COUNT(*)::int FROM accounting_weeks aw WHERE aw.id<=w.id) AS display_week_no,
       EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='admin_to_captain') admin_proof,
       EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
-      FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id WHERE s.captain_phone=$1 AND w.trashed_at IS NULL ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 1`,[p]);
+      FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 1`,[p]);
     const systemTransfer=await getSystemTransferSettings();
     res.json({ok:true,data:{...cq.rows[0],production:x.production,consumption:x.consumption,floor_fee:x.floor_fee,old_balance:x.old_balance,net:x.net,week:w,latest_settlement:latest.rows[0]||null,system_transfer:systemTransfer}});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_ME_FAILED',message:e.message});}
@@ -2726,7 +2726,7 @@ app.get('/api/captain-auth/settlements',captainAuth,captainReady,async(req,res)=
     const p=req.user.phone, r=await pool.query(`SELECT s.*,w.starts_at,w.closed_at,
       EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='admin_to_captain') admin_proof,
       EXISTS(SELECT 1 FROM settlement_proofs pr WHERE pr.settlement_id=s.id AND pr.direction='captain_to_admin') captain_proof
-      FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id WHERE s.captain_phone=$1 AND w.trashed_at IS NULL ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 100`,[p]);
+      FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id WHERE s.captain_phone=$1 AND w.trashed_at IS NULL AND w.id=(SELECT MAX(id) FROM accounting_weeks WHERE status='closed') ORDER BY w.closed_at DESC NULLS LAST,s.id DESC LIMIT 100`,[p]);
     res.json({ok:true,rows:r.rows});
   }catch(e){res.status(500).json({ok:false,error:'CAPTAIN_SETTLEMENTS_FAILED',message:e.message});}
 });
