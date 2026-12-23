@@ -1546,12 +1546,12 @@ app.post('/api/admin/weekly/floor/refund-inactive',auth,async(req,res)=>{
   finally{c.release()}
 });
 
-// Shift Thursday noon to the start of the ISO week in Amman local time.
+// Shift Thursday 00:00 (Wednesday midnight) to the start of the ISO week in Amman local time.
 async function lockWeekForManualFloor(client){
   const result=await client.query(`
     SELECT w.*, w.starts_at <= (
-      (date_trunc('week', (now() AT TIME ZONE 'Asia/Amman') - interval '3 days 12 hours')
-        + interval '3 days 12 hours') AT TIME ZONE 'Asia/Amman'
+      (date_trunc('week', (now() AT TIME ZONE 'Asia/Amman') - interval '3 days')
+        + interval '3 days') AT TIME ZONE 'Asia/Amman'
     ) AS floor_due
     FROM accounting_weeks w WHERE w.status='open'
     ORDER BY w.id DESC LIMIT 1 FOR UPDATE OF w`);
@@ -1569,7 +1569,7 @@ app.post('/api/admin/weekly/floor',auth,async(req,res)=>{
     }
     if(!w.floor_due){
       await c.query('ROLLBACK');
-      return res.status(409).json({ok:false,error:'FLOOR_NOT_DUE',message:'موعد أرضية الأسبوع المفتوح الخميس الساعة 12 ظهرًا بتوقيت عمّان. راجع الأسبوع المسكّر من الأرشيف.'});
+      return res.status(409).json({ok:false,error:'FLOOR_NOT_DUE',message:'موعد أرضية الأسبوع المفتوح الساعة 12 ليلًا (ليلة الأربعاء على الخميس) بتوقيت عمّان. راجع الأسبوع المسكّر من الأرشيف.'});
     }
     if(w.floor_applied_at){await c.query('ROLLBACK');return res.status(409).json({ok:false,error:'FLOOR_ALREADY_APPLIED'});}
     const amount=Number(req.body?.amount??0.50);
@@ -1597,7 +1597,7 @@ app.post('/api/admin/weekly/floor/complete',auth,async(req,res)=>{
     }
     if(!w.floor_due){
       await c.query('ROLLBACK');
-      return res.status(409).json({ok:false,error:'FLOOR_NOT_DUE',message:'موعد أرضية الأسبوع المفتوح الخميس الساعة 12 ظهرًا بتوقيت عمّان. راجع الأسبوع المسكّر من الأرشيف.'});
+      return res.status(409).json({ok:false,error:'FLOOR_NOT_DUE',message:'موعد أرضية الأسبوع المفتوح الساعة 12 ليلًا (ليلة الأربعاء على الخميس) بتوقيت عمّان. راجع الأسبوع المسكّر من الأرشيف.'});
     }
     const amount=w.floor_applied_at?Number(w.floor_amount||0.50):0.50;
     if(!Number.isFinite(amount)||amount<=0){await c.query('ROLLBACK');return res.status(400).json({ok:false,error:'INVALID_FLOOR'});}
@@ -2906,7 +2906,7 @@ setupNegativeWeeklyTools({app,pool,auth,getOpenWeek,weeklyRows,normalizePhone,au
 async function runWeeklyMembershipJobs(){
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Amman',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
   const date=parts.year+'-'+parts.month+'-'+parts.day;
-  const kind=parts.weekday==='Wed'?'scan':parts.weekday==='Thu'&&Number(parts.hour)>=12?'floor':null;
+  const kind=parts.weekday==='Wed'?'scan':parts.weekday==='Thu'?'floor':null;
   if(!kind)return;
   const key='weekly:'+kind+':'+date;
   const lock=await pool.connect();let locked=false;
@@ -2918,9 +2918,9 @@ async function runWeeklyMembershipJobs(){
     let weekId=previous.week_id;
     if(kind==='floor'&&!weekId){
       const w=await getOpenWeek(lock);
-      const cutoff=(await lock.query("SELECT ($1::date + time '12:00') AT TIME ZONE 'Asia/Amman' AS at",[date])).rows[0].at;
+      const cutoff=(await lock.query("SELECT ($1::date + time '00:00') AT TIME ZONE 'Asia/Amman' AS at",[date])).rows[0].at;
       if(new Date(w.starts_at)>new Date(cutoff)){
-        console.warn('WEEKLY FLOOR skipped: open week began after Thursday cutoff');
+        console.warn('WEEKLY FLOOR skipped: open week began after Thursday 00:00 cutoff');
         return;
       }
       weekId=w.id;
@@ -2937,7 +2937,7 @@ async function runWeeklyMembershipJobs(){
         const amount=Number(w.floor_applied_at?w.floor_amount:0.50);
         if(!Number.isFinite(amount)||amount<=0)throw new Error('INVALID_FLOOR');
         const ins=await lock.query(`INSERT INTO weekly_charges(week_id,captain_phone,charge_type,amount,note)
-          SELECT $1,cp.phone,'floor',$2,'أرضية الخميس 12 ظهرًا'
+          SELECT $1,cp.phone,'floor',$2,'أرضية ليلة الخميس 12 ليلًا'
           FROM captains cp WHERE cp.active=true AND ${weeklyFloorActivity}
           AND NOT EXISTS(SELECT 1 FROM captain_charge_exemptions ex WHERE ex.captain_phone=cp.phone AND ex.floor_exempt=true)
           AND NOT EXISTS(SELECT 1 FROM weekly_charges wc WHERE wc.week_id=$1 AND wc.captain_phone=cp.phone AND wc.charge_type='floor')
@@ -2987,10 +2987,10 @@ async function runScheduledWeeklyClose(){
     if((await db.query('SELECT 1 FROM runtime_status WHERE key=$1',[key])).rowCount)return;
     const floor=(await db.query('SELECT value FROM runtime_status WHERE key=$1',['weekly:floor:'+clock.date])).rows[0]?.value;
     // Recover the intended Thursday week even if the scheduler marker was lost.
-    // Never select a week opened after Thursday noon (including a new week after manual close).
+    // Never select a week opened after Thursday 00:00 (including a new week after manual close).
     const target=floor?.week_id
       ? (await db.query('SELECT id,status FROM accounting_weeks WHERE id=$1',[floor.week_id])).rows[0]
-      : (await db.query("SELECT id,status FROM accounting_weeks WHERE starts_at <= (($1::date + time '12:00') AT TIME ZONE 'Asia/Amman') AND (closed_at IS NULL OR closed_at >= (($1::date + time '12:00') AT TIME ZONE 'Asia/Amman')) ORDER BY starts_at DESC,id DESC LIMIT 1",[clock.date])).rows[0];
+      : (await db.query("SELECT id,status FROM accounting_weeks WHERE starts_at <= (($1::date + time '00:00') AT TIME ZONE 'Asia/Amman') AND (closed_at IS NULL OR closed_at >= (($1::date + time '00:00') AT TIME ZONE 'Asia/Amman')) ORDER BY starts_at DESC,id DESC LIMIT 1",[clock.date])).rows[0];
     if(!floor?.done)console.warn('WEEKLY CLOSE using recorded charges; floor task incomplete',clock.date);
     if(!target)return;
     if(target.status==='closed'){
