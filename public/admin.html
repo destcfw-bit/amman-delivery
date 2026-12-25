@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AMMAN ADMIN">
 <link rel="preload" href="/assets/fonts/cairo-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/ui/amman-ui.css?v=1">
+<link rel="stylesheet" href="/assets/order-audit.css?v=1">
 </head>
 <body class="amman-admin" data-intro="admin" data-intro-sub="ADMIN CONTROL CENTER">
 
@@ -46,6 +47,8 @@
 <button data-sec="registrations" onclick="go('registrations',this)"><span class="ni">🆕</span>طلبات التسجيل <span id="registrationBadge" class="badge wait nav-badge" data-zero>0</span></button>
 <button data-sec="captains" onclick="go('captains',this)"><span class="ni">👥</span>الكباتن الفعالين</button>
 <button data-sec="stopped" onclick="go('stopped',this)"><span class="ni">⛔</span>الموقوفين والتكرار</button>
+<button data-sec="order-audit" onclick="go('order-audit',this)"><span class="ni">🔎</span>فحص الطلبات</button>
+<button data-sec="debt-restore" onclick="go('debt-restore',this)"><span class="ni">🧾</span>ديون مفقودة</button>
 <button data-sec="unregistered" onclick="go('unregistered',this)"><span class="ni">⚠️</span>أرقام غير مسجلة <span id="unknownBadge" class="badge off nav-badge" data-zero>0</span></button>
 <button data-sec="negative-remove" onclick="go('negative-remove',this)"><span class="ni">🧹</span>الرصيد السالب</button>
 <button data-sec="objections" onclick="go('objections',this)"><span class="ni">💬</span>الاعتراضات <span id="objectionBadge" class="badge wait nav-badge" data-zero>0</span></button>
@@ -100,7 +103,7 @@
     </div>
     <div class="callout">هذه القائمة تجمع <b>الأرصدة القديمة المفتوحة فقط</b> من جميع الأسابيع المغلقة. الأرصدة المسددة أو التي تم ترحيلها ودمجها في رصيد أحدث لا تُحسب مرتين.</div>
   </div>
-  <div class="table"><table><thead><tr><th>الأسبوع</th><th>الكابتن</th><th>الرقم</th><th>الرصيد القديم</th><th>الحالة</th></tr></thead><tbody id="oldBalancesBody"></tbody></table></div>
+  <div class="table"><table><thead><tr><th>الأسبوع</th><th>الكابتن</th><th>الرقم</th><th>من الأسبوع نفسه</th><th>أقدم</th><th>إجمالي المستحق</th><th>الحالة</th></tr></thead><tbody id="oldBalancesBody"></tbody></table></div>
 </div>
 </section>
 
@@ -227,6 +230,16 @@
 </section>
 
 
+<section id="s-order-audit" class="section">
+<div class="panel"><div class="ph"><div><h3>🔎 فحص الطلبات</h3><small>مطابقة سجلات واتساب مع الطلبات والعمولات المسجلة</small></div></div><div class="pb">
+<div class="form-grid"><label>الأسبوع<select id="oaWeek" class="select"><option value="">حسب التاريخ</option></select></label><label>من تاريخ<input id="oaFrom" class="input" type="date"></label><label>إلى تاريخ<input id="oaTo" class="input" type="date"></label><button id="oaRun" class="btn btn-primary" onclick="runOrderAudit()">فحص الطلبات</button></div>
+<div id="oaOut" style="margin-top:12px"></div></div></div>
+</section>
+
+<section id="s-debt-restore" class="section">
+<div class="panel"><div class="ph"><div><h3>🧾 إرجاع المستحقات المفقودة</h3><small>ديون غير مسددة أسقطها النظام أو لم يرحّلها، من سجله نفسه</small></div><button class="btn" onclick="loadDebtRestore()">↻ تحديث</button></div><div class="pb" id="debtRestoreBox"></div></div>
+</section>
+
 <section id="s-unregistered" class="section">
 <div class="panel"><div class="ph"><div><h3>⚠️ الأرقام غير المسجلة</h3><small>أي طرف شارك بطلب وهو غير موجود بقائمة الكباتن</small></div><div class="filters"><button class="btn" onclick="loadUnregistered()">↻ تحديث</button><button class="btn btn-danger" onclick="repairLegacyUnknown()">🛡️ تصحيح الحركات القديمة الناقصة</button><button class="btn" onclick="cleanupWaiting()">🧹 حذف طلبات الانتظار +24 ساعة</button></div></div>
 <div class="pb"><div class="callout">من هسا أي طلب طرفه غير مسجل <b>ما بنحسب لطرف واحد</b>؛ يظل معلق لحد ما تسجل الرقم أو تربطه بكابتن. بعد التسجيل تتم المعالجة مرة واحدة فقط.</div><div id="legacyWarning" style="margin-top:8px"></div></div>
@@ -315,7 +328,7 @@ async function loginAdmin(){lerr.textContent='جاري الدخول...';let j={}
 [lu,lp].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(el===lu)lp.focus();else loginAdmin()}}));
 function logout(){localStorage.removeItem('amman_token');token='';app.style.display='none';login.style.display='grid';lerr.textContent=''}
 function show(){login.style.display='none';app.style.display='block';loadAll();if(window.uxRuntime)uxRuntime()}
-function go(n,b){const next=$('s-'+n),cur=document.querySelector('.section.active');if(!next)return;uxNav(false);const nb=document.querySelector('.nav button[data-sec="'+n+'"]');if(nb&&window.uxTitle)uxTitle.textContent=nb.childNodes[1]?.textContent?.trim()||nb.textContent.trim();if(cur===next)return;if(cur)cur.classList.add('cp-leave');document.body.classList.add('cp-switching');setTimeout(()=>{document.querySelectorAll('.section').forEach(x=>x.classList.remove('active','cp-enter','cp-leave'));next.classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.sec===n));if(n==='archive')loadArchive();if(n==='daily')loadDailyLedger();if(n==='negative-remove')loadNegativeRemovalSection();if(n==='audit')loadAudit();if(n==='registrations')loadRegistrations();if(n==='unregistered')loadUnregistered();if(n==='system-transfer')loadSystemTransferSettings();if(n==='announcements')loadAnnouncements();if(n==='stopped')renderDuplicates();window.scrollTo({top:0,behavior:'smooth'});document.body.classList.remove('cp-switching')},90)}
+function go(n,b){const next=$('s-'+n),cur=document.querySelector('.section.active');if(!next)return;uxNav(false);const nb=document.querySelector('.nav button[data-sec="'+n+'"]');if(nb&&window.uxTitle)uxTitle.textContent=nb.childNodes[1]?.textContent?.trim()||nb.textContent.trim();if(cur===next)return;if(cur)cur.classList.add('cp-leave');document.body.classList.add('cp-switching');setTimeout(()=>{document.querySelectorAll('.section').forEach(x=>x.classList.remove('active','cp-enter','cp-leave'));next.classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.sec===n));if(n==='archive')loadArchive();if(n==='daily')loadDailyLedger();if(n==='negative-remove')loadNegativeRemovalSection();if(n==='audit')loadAudit();if(n==='order-audit')loadOrderAudit();if(n==='debt-restore')loadDebtRestore();if(n==='registrations')loadRegistrations();if(n==='unregistered')loadUnregistered();if(n==='system-transfer')loadSystemTransferSettings();if(n==='announcements')loadAnnouncements();if(n==='stopped')renderDuplicates();window.scrollTo({top:0,behavior:'smooth'});document.body.classList.remove('cp-switching')},90)}
 function showModal(title,html){modalTitle.textContent=title;modalBody.innerHTML=html;modal.classList.add('show')}function hideModal(){modal.classList.remove('show')}
 
 async function loadAll(){
@@ -511,7 +524,7 @@ function renderOldBalances(){
  if(window.oldBalanceCount)oldBalanceCount.textContent=Number(d.count||rows.length);
  if(window.oldBalanceCaptains)oldBalanceCaptains.textContent=Number(d.captains||new Set(rows.map(x=>x.captain_phone)).size);
  if(window.oldBalanceCountBadge)oldBalanceCountBadge.textContent=`${Number(d.count||rows.length)} رصيد`;
- if(window.oldBalancesBody)oldBalancesBody.innerHTML=rows.map(x=>`<tr><td><span class="badge info">الأسبوع #${Number(x.display_week_no??x.week_id??0)}</span></td><td><b>${esc(x.captain_name||'—')}</b></td><td dir="ltr">${esc(x.captain_phone||'')}</td><td class="money minus"><b>${money(x.amount||Math.abs(Number(x.net||0)))} د.أ</b></td><td><span class="badge wait">غير مسدد</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty">✅ لا توجد أرصدة قديمة غير مسددة</td></tr>';
+ if(window.oldBalancesBody)oldBalancesBody.innerHTML=rows.map(x=>`<tr><td><span class="badge info">الأسبوع #${Number(x.display_week_no??x.week_id??0)}</span></td><td><b>${esc(x.captain_name||'—')}</b></td><td dir="ltr">${esc(x.captain_phone||'')}</td><td>${(n=>`<span class="money ${n<0?'minus':'plus'}">${n<0?'عليه ':n>0?'إله ':''}${money(Math.abs(n))}</span>`)(Number(x.net||0)+Number(x.old_balance||0))}</td><td>${Number(x.old_balance)>0?`<span class="money minus">${money(x.old_balance)}</span>`:'—'}</td><td class="money minus"><b>${money(x.amount||Math.abs(Number(x.net||0)))} د.أ</b></td><td><span class="badge wait">غير مسدد</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">✅ لا توجد أرصدة قديمة غير مسددة</td></tr>';
 }
 async function loadOldBalances(){const j=await api('/api/admin/weekly/old-balances');if(j.ok){state.oldBalances={rows:j.rows||[],total:Number(j.total||0),count:Number(j.count||0),captains:Number(j.captains||0)};renderOldBalances();tell(j.count?`🔄 ${j.count} رصيد قديم — ${money(j.total)} د.أ`:'✅ لا توجد أرصدة قديمة')}else tell('❌ تعذر تحميل الأرصدة القديمة')}
 
@@ -1022,5 +1035,6 @@ if(window.AmmanFX)AmmanFX.count('#ovActive,#ovStopped,#ovProd,#ovCons,#ovFloor,#
 </script>
 <script defer src="/assets/amman-admin-install.js?v=2"></script>
 <script src="/assets/negative-weekly-admin.js?v=3"></script>
+<script src="/assets/order-audit-admin.js?v=1"></script>
 <script src="/assets/ui/amman-fx.js?v=1"></script>
 </body></html>

@@ -8,11 +8,20 @@ const multer = require('multer');
 const crypto = require('crypto');
 const { pool, initDb } = require('./db');
 const { translate: translateDropcode } = require('./dropcode-events');
+const { settleAncestors } = require('./debt-restore');
+const { runMigrations } = require('./repair-migration');
 const { dedupKey, normalizePhone } = require('./utils');
 const { reconcilePendingClaimsForPhone, enqueueSheetSync } = require('./accounting');
 const { wahaConfig, wahaRequest, normalizeWahaWebhook, ensureWahaSession, getWahaSessionStatus, getWahaGroupParticipants, getDropcodeContactNames, downloadWahaMedia, getWahaMessageById, sendWahaText } = require('./waha');
 
 const app = express();
+// Express 4 does not catch rejected async handlers: one database hiccup crashed the server.
+for(const method of ['get','post','put','patch','delete']){
+  const original=app[method].bind(app);
+  app[method]=(route,...h)=>h.length?original(route,...h.map(f=>typeof f==='function'&&f.length<4
+    ?(req,res,next)=>{try{const r=f(req,res,next);if(r&&typeof r.catch==='function')r.catch(next);}catch(e){next(e);}}:f)):original(route);
+}
+process.on('unhandledRejection',e=>console.error('UNHANDLED REJECTION',e));
 const SITE_MODE=String(process.env.SITE_MODE||'all').trim().toLowerCase();
 app.set('trust proxy',1);
 app.use(helmet({contentSecurityPolicy:false}));
@@ -364,31 +373,12 @@ async function ensureOldBalanceCarry(client,weekId){
   if(!wq.rowCount||wq.rows[0].status!=='open')return 0;
   const prev=await client.query(`SELECT id FROM accounting_weeks WHERE status='closed' AND id<$1 ORDER BY id DESC LIMIT 1`,[weekId]);
   if(!prev.rowCount)return 0;
-  // Waive inherited debt on the latest closed settlement, retaining its own weekly debt.
-  await client.query(`WITH candidates AS (
-    SELECT s.id,s.net AS before_net,s.old_balance AS before_old,
-      LEAST(0,s.net+s.old_balance) AS after_net
-    FROM weekly_settlements s JOIN accounting_weeks w ON w.id=s.week_id
-    WHERE s.week_id=$2 AND w.trashed_at IS NULL AND s.net<0 AND s.old_balance>0
-      AND s.status='pending'
-    AND NOT EXISTS (SELECT 1 FROM settlement_proofs p WHERE p.settlement_id=s.id)
-    FOR UPDATE OF s
-  ), changed AS (
-    UPDATE weekly_settlements s SET net=c.after_net,old_balance=0,updated_at=now()
-    FROM candidates c WHERE s.id=c.id RETURNING s.id,c.before_net,c.before_old,s.net
-  ), mirrored AS (
-    UPDATE weekly_charges wc SET amount=ABS(c.net)
-    FROM changed c WHERE wc.source_settlement_id=c.id AND wc.week_id=$1 AND wc.charge_type='old_balance'
-    RETURNING wc.id
-  )
-  INSERT INTO audit_log(action,details)
-  SELECT 'expired_weekly_debt_waived',jsonb_build_object('settlement_id',id,'previous_net',before_net,'previous_old_balance',before_old,'new_net',net,'open_week_id',$1::bigint)
-  FROM changed`,[weekId,prev.rows[0].id]);
+  // Unpaid debt is never waived: it stays on the captain until an admin confirms payment.
   // Reconcile existing mirrors even when the source was corrected on an earlier request.
   await client.query(`WITH stale AS (
     SELECT wc.id,wc.amount AS previous_amount,
-      CASE WHEN s.status IN ('settled','carried_forward') OR w.trashed_at IS NOT NULL OR s.week_id<>$2 THEN 0
-           ELSE LEAST(wc.amount,GREATEST(0,-s.net)) END AS corrected_amount
+      CASE WHEN s.status IN ('settled','carried_forward') OR w.trashed_at IS NOT NULL THEN 0
+           ELSE GREATEST(0,-s.net) END AS corrected_amount
     FROM weekly_charges wc JOIN weekly_settlements s ON s.id=wc.source_settlement_id
     JOIN accounting_weeks w ON w.id=s.week_id
     WHERE wc.week_id=$1 AND wc.charge_type='old_balance'
@@ -398,7 +388,7 @@ async function ensureOldBalanceCarry(client,weekId){
     RETURNING wc.id,stale.previous_amount,wc.amount
   )
   INSERT INTO audit_log(action,details)
-  SELECT 'weekly_carry_reconciled',jsonb_build_object('charge_id',id,'previous_amount',previous_amount,'new_amount',amount,'week_id',$1::bigint) FROM changed`,[weekId,prev.rows[0].id]);
+  SELECT 'weekly_carry_reconciled',jsonb_build_object('charge_id',id,'previous_amount',previous_amount,'new_amount',amount,'week_id',$1::bigint) FROM changed`,[weekId]);
   const ins=await client.query(`INSERT INTO weekly_charges(week_id,captain_phone,charge_type,amount,note,source_settlement_id)
     SELECT $1,s.captain_phone,'old_balance',ABS(s.net),$3,s.id
     FROM weekly_settlements s
@@ -1963,6 +1953,7 @@ app.post('/api/admin/weekly/settlements/:id/mark-received',auth,async(req,res)=>
       WHERE id=$1
       RETURNING id,week_id,captain_phone,captain_name,net,status,admin_confirmed_at`,[s.id]);
     settled=upd.rows[0];
+    await settleAncestors(c,s.id);
     await c.query(`DELETE FROM settlement_proofs WHERE settlement_id=$1 AND direction='captain_to_admin'`,[s.id]);
     const cleared=await c.query(`DELETE FROM weekly_charges wc
       USING accounting_weeks w
@@ -2439,16 +2430,15 @@ app.post('/api/admin/weekly/:id/reopen',auth,async(req,res)=>{
   }catch(e){await c.query('ROLLBACK');res.status(500).json({ok:false,error:'WEEK_REOPEN_FAILED',message:e.message});}finally{c.release();}
 });
 
-// Captain-facing weekly amounts exclude debt inherited from older closed weeks.
+// Three separate figures for the captain: this week, the previous week's own balance, and
+// older unpaid debt. `net` of a settlement is the full amount due, so payment matches it.
 function captainVisibleSettlement(row){
   if(!row)return null;
-  return {...row,old_balance:0,net:Number(row.net||0)<0?Math.min(0,Number((Number(row.net||0)+Number(row.old_balance||0)).toFixed(3))):Number(row.net||0)};
+  const net=Number(row.net||0),old=Number(row.old_balance||0),r=v=>Number(v.toFixed(3));
+  const payable=!['settled','carried_forward'].includes(String(row.status));
+  return {...row,week_only_net:r(net+old),older_debt:r(old),total_due:payable?r(Math.max(0,-net)):0};
 }
-function captainVisibleOpen(row,latest){
-  const old=Number(row.old_balance||0);
-  const visible=latest&&latest.status!=='settled'&&latest.status!=='carried_forward'?Math.min(old,Math.max(0,-captainVisibleSettlement(latest).net)):0;
-  return {...row,old_balance:visible,net:Number((Number(row.net||0)+old-visible).toFixed(3))};
-}
+function captainVisibleOpen(row){return row;}
 app.get('/api/captain/:phone',captainRouteAuth,async(req,res)=>{
   try{
     const p=normalizePhone(req.params.phone), w=await getOpenWeek(), rows=await weeklyRows(w.id), x=rows.find(v=>v.phone===p);
@@ -3005,7 +2995,7 @@ async function runScheduledWeeklyClose(){
 }
 async function runScheduledNegativeRemoval(){
   const clock=weeklyLocalClock();
-  if(clock.weekday!=='Fri'||clock.hour<20||String(process.env.AUTO_NEGATIVE_GROUP_REMOVAL||'1')!=='1')return;
+  if(clock.weekday!=='Fri'||clock.hour<20||String(process.env.AUTO_NEGATIVE_GROUP_REMOVAL||'0')!=='1')return;
   if(!process.env.DROPCODE_API_URL||!process.env.DROPCODE_SESSION_ID||!process.env.DROPCODE_API_TOKEN){
     console.warn('AUTO NEGATIVE REMOVAL: DROPCODE_GROUP_REMOVE_NOT_CONFIGURED');return;
   }
@@ -3143,9 +3133,19 @@ async function deliverWeeklyAnnouncements(){
 }
 
 
+require('./order-audit').setup({app,pool,auth});
+require('./debt-restore').setup({app,pool,auth});
+app.use((err,req,res,next)=>{
+  console.error('REQUEST FAILED',req.method,req.path,err?.message||err);
+  if(res.headersSent)return next(err);
+  const status=Number(err?.status||err?.statusCode)||(err?.code==='LIMIT_FILE_SIZE'?413:500);
+  res.status(status).json({ok:false,error:status===413?'FILE_TOO_LARGE':status<500?'INVALID_REQUEST':'INTERNAL_ERROR'});
+});
+
 const port=Number(process.env.PORT||3000);
 (async()=>{
   await initDb();
+  await runMigrations(pool);
   try{const n=await cleanupStaleWaitingClaims();if(n)console.log(`AMMAN DELIVERY cleanup removed ${n} stale waiting claims`)}catch(e){console.error('WAITING CLEANUP STARTUP ERROR',e.message)}
   setInterval(()=>cleanupStaleWaitingClaims().catch(e=>console.error('WAITING CLEANUP ERROR',e.message)),60*60*1000).unref();
   app.listen(port,()=>console.log(`AMMAN DELIVERY API listening on ${port}`));

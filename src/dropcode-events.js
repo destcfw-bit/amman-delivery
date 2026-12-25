@@ -1,5 +1,9 @@
 'use strict';
 // Native DropCode event.v1 adapter. Never infer a phone number from a WhatsApp LID.
+function authorJid(v){
+  const j=String(v||'').trim().toLowerCase().replace(/^(\d+):\d+@/,'$1@').replace(/@c\.us$/,'@s.whatsapp.net');
+  return /^\d+@(?:lid|s\.whatsapp\.net)$/.test(j)?j:'';
+}
 function normalize(envelope, expectedSession) {
   if (!expectedSession || envelope?.schema !== 'dropcode.event.v1' || envelope.session !== expectedSession) return [];
   const action = String(envelope.action || '');
@@ -19,11 +23,13 @@ function normalize(envelope, expectedSession) {
   const timestamp = Number(envelope.timestamp || 0) || (Number.isFinite(receivedTs)&&receivedTs>0?receivedTs:0);
   const payload = {
     provider: 'dropcode',
-    _moderationParticipant: sender.endsWith('@c.us') ? sender.replace(/@c\.us$/, '@s.whatsapp.net') : sender,
+    // Deleting needs the exact author id WhatsApp stored in the message key (a LID in LID
+    // groups). With the phone number instead, the gateway reports success but nothing is deleted.
+    _moderationParticipant: authorJid(envelope.sender?.jid) || authorJid(sender) || sender,
     typeWebhook: 'incomingMessageReceived',
     idMessage: reaction ? target + ':reaction:' + sender + ':' + String(envelope.reaction?.emoji||'removed') + ':' + String(envelope.receivedAt||'') : id,
     timestamp,
-    senderData: {chatId:groupId,sender,senderName:String(envelope.sender?.whatsappName||'')},
+    senderData: {chatId:groupId,sender,senderJid:authorJid(envelope.sender?.jid),senderName:String(envelope.sender?.whatsappName||'')},
     messageData: reaction
       ? {typeMessage:'reactionMessage',extendedTextMessageData:{text:action==='reaction_removed'?'':String(envelope.reaction?.emoji||'')},quotedMessage:{stanzaId:target}}
       : (() => {

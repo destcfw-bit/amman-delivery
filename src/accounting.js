@@ -1,6 +1,6 @@
 const { REACTIONS, normalizePhone, getQuotedId, getReactionTarget, getReaction, getText } = require('./utils');
-const { tx } = require('./db');
-const { downloadWahaMedia } = require('./waha');
+const { tx, pool } = require('./db');
+const { downloadWahaMedia, resolveWahaJid, rememberIdentity } = require('./waha');
 const { hasUnsettledClosedDebt } = require('./closed-week-claim-guard');
 
 async function groupEnabled(client, groupId) {
@@ -141,9 +141,10 @@ async function logReaction(client, eventId, claimId, target, reactor, reaction, 
 
 async function reverseActiveMovements(client, claimId) {
   const active = await client.query(
-    `SELECT * FROM movements WHERE claim_id=$1 AND status='active' FOR UPDATE`,
+    `SELECT * FROM movements WHERE claim_id=$1 AND status='active' ORDER BY captain_phone FOR UPDATE`,
     [claimId]
   );
+  if(active.rowCount)await client.query(`SELECT 1 FROM captain_balances WHERE captain_phone=ANY($1::text[]) ORDER BY captain_phone FOR UPDATE`,[active.rows.map(m=>m.captain_phone)]);
   for (const m of active.rows) {
     await client.query(
       `UPDATE movements SET status='cancelled',cancelled_at=now() WHERE id=$1`,
@@ -184,8 +185,10 @@ async function addMovementPair(client, claim, reaction, value) {
       ($1,'consumption',$3,$4,$5,$6)
   `,[claim.id,claim.producer_phone,claim.consumer_phone,value,reaction,version]);
 
-  await client.query(`INSERT INTO captain_balances(captain_phone) VALUES($1) ON CONFLICT DO NOTHING`,[claim.producer_phone]);
-  await client.query(`INSERT INTO captain_balances(captain_phone) VALUES($1) ON CONFLICT DO NOTHING`,[claim.consumer_phone]);
+  // Fixed order: two opposite orders between the same captains must not deadlock.
+  const parties=[claim.producer_phone,claim.consumer_phone].sort();
+  for(const p of parties)await client.query(`INSERT INTO captain_balances(captain_phone) VALUES($1) ON CONFLICT DO NOTHING`,[p]);
+  await client.query(`SELECT 1 FROM captain_balances WHERE captain_phone=ANY($1::text[]) ORDER BY captain_phone FOR UPDATE`,[parties]);
 
   await client.query(`
     UPDATE captain_balances
@@ -197,6 +200,64 @@ async function addMovementPair(client, claim, reaction, value) {
     WHERE captain_phone=$1`, [claim.consumer_phone,value]);
 }
 
+
+// Registers a captain who took part in an order, only when this group is marked as a
+// registration source («مصدر تسجيل»). First login still goes through normal onboarding.
+async function autoRegisterParties(client, claim) {
+  const src=await client.query('SELECT 1 FROM groups WHERE group_id=$1 AND active=true AND auto_register_members=true',[claim.group_id]);
+  return src.rowCount?registerParties(client,claim,'تسجيل تلقائي من قروب واتساب'):0;
+}
+async function registerParties(client, claim, reason) {
+  let created=0;
+  for(const [phone,name] of [[claim.producer_phone,claim.producer_name],[claim.consumer_phone,claim.consumer_name]]){
+    if(!/^\d{10,15}$/.test(phone||''))continue;
+    const n=cleanWhatsappName(name),local=/^9627\d{8}$/.test(phone)?'0'+phone.slice(3):phone;
+    const q=await client.query(`INSERT INTO captains(name,phone,password,active,onboarding_completed,password_changed,status_reason,status_checked_at,last_group_seen_at,whatsapp_name,whatsapp_name_updated_at)
+      VALUES($1,$2,'123456',true,false,false,$4,now(),now(),NULLIF($3,''),CASE WHEN $3<>'' THEN now() END) ON CONFLICT(phone) DO NOTHING RETURNING phone`,[n||('كابتن '+local),phone,n,reason]);
+    if(q.rowCount){created++;await client.query("INSERT INTO audit_log(action,details) VALUES('CAPTAIN_AUTO_REGISTERED',$1)",[{phone,name:n,group_id:claim.group_id,reason}]);}
+  }
+  return created;
+}
+
+// One commission per order: the same captain answering the same order twice counts once.
+async function alreadyCountedOrder(client, claim) {
+  await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1,64))`,[[claim.group_id,claim.original_message_id,claim.consumer_phone].join('|')]);
+  const q=await client.query(`SELECT id FROM claims WHERE group_id=$1 AND original_message_id=$2 AND producer_phone=$3 AND consumer_phone=$4 AND id<>$5 AND status='active' LIMIT 1`,
+    [claim.group_id,claim.original_message_id,claim.producer_phone,claim.consumer_phone,claim.id]);
+  return q.rows[0]?.id||null;
+}
+
+// Posts one reviewed, evidence-backed order. Closed weeks are final, so an order from a
+// closed week is posted to the open week and keeps a reference to its original week.
+async function applyRecoveredOrder(m) {
+  if(![m.original?.phone,m.reply?.phone].every(p=>/^\d{10,15}$/.test(p||'')))return {applied:false,reason:'رقم أحد الأطراف غير مؤكد'};
+  return tx(async client => {
+    const week=(await client.query(`SELECT id FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR SHARE`)).rows[0];
+    if(!week)return {applied:false,reason:'لا يوجد أسبوع مفتوح'};
+    if((await client.query('SELECT 1 FROM order_recoveries WHERE group_id=$1 AND reply_message_id=$2',[m.group,m.id])).rowCount)return {applied:false,reason:'مسترجع سابقاً'};
+    for(const x of [m.original,m.reply])await client.query(`INSERT INTO whatsapp_messages(group_id,message_id,sender_phone,sender_name,text_body,quoted_message_id,webhook_type,raw,created_at)
+      VALUES($1,$2,$3,$4,$5,$6,'order_recovery',$7,to_timestamp($8)) ON CONFLICT(group_id,message_id) DO NOTHING`,[m.group,x.id,x.phone,x.name||'',x.text||'',x.quoted||'',x.payload||{},x.ts]);
+    await client.query(`INSERT INTO claims(group_id,original_message_id,reply_message_id,producer_phone,consumer_phone,producer_name,consumer_name,week_id,created_at)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8,to_timestamp($9)) ON CONFLICT(reply_message_id) DO NOTHING`,[m.group,m.original.id,m.id,m.original.phone,m.reply.phone,m.original.name||'',m.reply.name||'',week.id,m.reply.ts]);
+    const claim=(await client.query('SELECT * FROM claims WHERE reply_message_id=$1 FOR UPDATE',[m.id])).rows[0];
+    if(claim.status==='active')return {applied:false,reason:'محسوب مسبقاً'};
+    if(claim.status==='cancelled')return {applied:false,reason:'الطلب ملغي'};
+    if(claim.producer_phone!==m.original.phone||claim.consumer_phone!==m.reply.phone)return {applied:false,reason:'أطراف الطلب المسجل مختلفة — راجعه يدوياً'};
+    if(await alreadyCountedOrder(client,claim))return {applied:false,reason:'نفس الأوردر محسوب لنفس الكابتن'};
+    await registerParties(client,claim,'تسجيل من فحص الطلبات');
+    await client.query(`UPDATE claims SET week_id=$2,status='active',current_reaction=$3,current_value=$4,approved_by=$5,cancelled_by=NULL,last_reaction_ts=GREATEST(last_reaction_ts,$6),updated_at=now() WHERE id=$1`,
+      [claim.id,week.id,m.reaction,m.value,claim.producer_phone,Math.floor(m.ts)]);
+    await addMovementPair(client,claim,m.reaction,m.value);
+    await client.query(`INSERT INTO order_recoveries(group_id,reply_message_id,claim_id,producer_phone,consumer_phone,reaction,amount,liked_at,original_week_id,applied_week_id,reason,admin_name)
+      VALUES($1,$2,$3,$4,$5,$6,$7,to_timestamp($8),$9,$10,$11,$12)`,[m.group,m.id,claim.id,claim.producer_phone,claim.consumer_phone,m.reaction,m.value,m.ts,m.original_week_id,week.id,m.reason||'',m.admin||'']);
+    await logReaction(client,null,claim.id,m.id,claim.producer_phone,m.reaction,'applied','استرجاع مثبت من سجل واتساب');
+    const day=new Date(m.ts*1000).toLocaleDateString('en-GB',{timeZone:'Asia/Amman'});
+    await notifyCaptain(client,claim.producer_phone,'success','تم استرجاع عمولة ناقصة',`تم احتساب ${Number(m.value).toFixed(2)} د.أ إنتاج عن طلب بتاريخ ${day}.`,{claim_id:claim.id});
+    await notifyCaptain(client,claim.consumer_phone,'info','تم استرجاع عمولة ناقصة',`تم احتساب ${Number(m.value).toFixed(2)} د.أ استهلاك عن طلب بتاريخ ${day}.`,{claim_id:claim.id});
+    await enqueueSheetSync(client,claim.id);
+    return {applied:true,claim_id:claim.id};
+  });
+}
 
 async function missingRegisteredParties(client, claim) {
   const q=await client.query(`SELECT phone FROM captains WHERE phone = ANY($1::text[])`,[[claim.producer_phone,claim.consumer_phone]]);
@@ -221,6 +282,15 @@ async function reconcilePendingClaimsForPhone(client, phone=null) {
   for(const claim of q.rows){
     const mv=await client.query(`SELECT 1 FROM movements WHERE claim_id=$1 AND status='active' LIMIT 1`,[claim.id]);
     if(mv.rowCount) continue;
+    if(await alreadyCountedOrder(client,claim)) continue;
+    // Its week may have closed while the number was unregistered: a closed statement is
+    // final, so count the order in the open week instead of losing it.
+    const wk=await client.query(`SELECT status FROM accounting_weeks WHERE id=$1 FOR SHARE`,[claim.week_id]);
+    if(wk.rows[0]?.status!=='open'){
+      const open=await client.query(`SELECT id FROM accounting_weeks WHERE status='open' ORDER BY id DESC LIMIT 1 FOR SHARE`);
+      if(!open.rowCount) continue;
+      await client.query(`UPDATE claims SET week_id=$2 WHERE id=$1`,[claim.id,open.rows[0].id]);
+    }
     await addMovementPair(client,claim,claim.current_reaction,Number(claim.current_value));
     await client.query(`UPDATE claims SET status='active',updated_at=now() WHERE id=$1`,[claim.id]);
     await logReaction(client,null,claim.id,claim.reply_message_id,claim.approved_by||claim.producer_phone,claim.current_reaction,'applied','تم احتساب الحركة بعد تسجيل الرقم الناقص');
@@ -379,7 +449,7 @@ async function processReaction(client, eventId, payload) {
         `,[groupId,o.message_id,reply.message_id,o.sender_phone,reply.sender_phone,o.sender_name||'',reply.sender_name||'',w.rows[0]?.id||null]);
         c=await client.query(
           `SELECT * FROM claims WHERE group_id=$1 AND reply_message_id=$2 LIMIT 1 FOR UPDATE`,
-          [groupId,target]
+          [groupId,reply.message_id]
         );
       }
     }
@@ -393,7 +463,7 @@ async function processReaction(client, eventId, payload) {
 
   // Closed weekly ledgers are immutable: late reactions cannot rewrite a closed week.
   if (claim.week_id) {
-    const wq = await client.query(`SELECT status FROM accounting_weeks WHERE id=$1`,[claim.week_id]);
+    const wq = await client.query(`SELECT status FROM accounting_weeks WHERE id=$1 FOR SHARE`,[claim.week_id]);
     if (wq.rowCount && wq.rows[0].status === 'closed') {
       await logReaction(client,eventId,claim.id,target,reactor,reaction || 'REMOVED','rejected','WEEK_CLOSED_LOCKED');
       return {status:'rejected',message:'week already closed'};
@@ -517,7 +587,14 @@ async function processReaction(client, eventId, payload) {
   const wasActive = claim.status === 'active' && !!claim.current_reaction;
   const oldReaction = claim.current_reaction, oldValue = Number(claim.current_value||0);
 
-  const missing=await missingRegisteredParties(client,claim);
+  const countedBy=await alreadyCountedOrder(client,claim);
+  if(countedBy){
+    await logReaction(client,eventId,claim.id,target,reactor,reaction,'duplicate','نفس الأوردر محسوب مسبقاً لنفس الكابتن — طلب #'+countedBy);
+    return {status:'duplicate',message:'order already counted'};
+  }
+
+  let missing=await missingRegisteredParties(client,claim);
+  if(missing.any&&await autoRegisterParties(client,claim))missing=await missingRegisteredParties(client,claim);
   if(missing.any){
     if(wasActive) await reverseActiveMovements(client,claim.id);
     await client.query(`UPDATE claims SET status='waiting_registration',current_reaction=$2,current_value=$3,approved_by=$4,cancelled_by=NULL,last_reaction_ts=GREATEST(last_reaction_ts,$5),updated_at=now() WHERE id=$1`,[claim.id,reaction,value,reactor,eventTs||0]);
@@ -548,8 +625,20 @@ async function processReaction(client, eventId, payload) {
   return {status:'applied',message:'accounting applied'};
 }
 
+async function isFrozenOrder(){return false;} // AMMAN has no chat freeze
+
 async function processEvent(eventRow) {
+  // WhatsApp increasingly sends only a hidden LID. Resolve it to the verified phone first
+  // (outside the transaction); a failed lookup is retried, never silently dropped.
+  const sd=eventRow.payload?.senderData||{};
+  let learned=null;
+  if(/@lid$/i.test(String(sd.sender||''))){
+    let phone='';
+    try{phone=await resolveWahaJid(sd.sender,pool);}catch(e){e.retryable=true;throw e;}
+    eventRow={...eventRow,payload:{...eventRow.payload,senderData:{...sd,sender:phone+'@s.whatsapp.net',senderJid:sd.senderJid||sd.sender}}};
+  }else if(/@lid$/i.test(String(sd.senderJid||''))&&normalizePhone(sd.sender))learned=[sd.senderJid.toLowerCase(),normalizePhone(sd.sender)];
   return tx(async client => {
+    if(learned)await rememberIdentity(client,...learned);
     const payload = eventRow.payload;
     const groupId = payload.senderData?.chatId || '';
     if (!groupId) return {status:'ignored',message:'no group'};
@@ -564,5 +653,5 @@ async function processEvent(eventRow) {
   });
 }
 
-module.exports = { processEvent, reconcilePendingClaimsForPhone, enqueueSheetSync };
+module.exports = { processEvent, applyRecoveredOrder, isFrozenOrder, reconcilePendingClaimsForPhone, enqueueSheetSync };
 

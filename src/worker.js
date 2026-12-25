@@ -1,12 +1,25 @@
 require('dotenv').config();
 const { pool, initDb } = require('./db');
 const { processEvent } = require('./accounting');
+const { runMigrations } = require('./repair-migration');
 const { removeBlockedClaim } = require('./closed-week-claim-guard');
 
 const BATCH = Number(process.env.WORKER_BATCH_SIZE || 50);
 const POLL = Number(process.env.WORKER_POLL_MS || 250);
 const SYNC_BATCH = Number(process.env.SHEET_SYNC_BATCH_SIZE || 100);
 const SYNC_POLL = Number(process.env.SHEET_SYNC_POLL_MS || 1500);
+
+const CONCURRENCY = Math.max(1,Math.min(12,Number(process.env.WORKER_CONCURRENCY || 8)));
+// Temporary database/network conditions used to mark an event failed for good, losing its commission.
+const TRANSIENT=new Set(['40P01','40001','55P03','57P01','57P02','57P03','53300','08000','08003','08006','08001','ECONNREFUSED','ECONNRESET','ETIMEDOUT','EPIPE','ENOTFOUND','EAI_AGAIN']);
+const isTransient=e=>TRANSIENT.has(e?.code)||e?.name==='AbortError'||e?.status===429||e?.status>=500||/timeout exceeded when trying to connect|Connection terminated|fetch failed/i.test(String(e?.message||''));
+// Same message in order, different messages in parallel, never more than the database pool allows.
+async function runLanes(rows,fn){
+  const lanes=new Map();
+  for(const row of rows){const p=row.payload||{},k=p.messageData?.quotedMessage?.stanzaId||p.idMessage||String(row.id);if(!lanes.has(k))lanes.set(k,[]);lanes.get(k).push(row);}
+  const queue=[...lanes.values()];
+  await Promise.all(Array.from({length:Math.min(CONCURRENCY,queue.length)},async()=>{for(let lane;(lane=queue.shift());)for(const row of lane)await fn(row);}));
+}
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -16,7 +29,8 @@ async function claimEvents() {
     await c.query('BEGIN');
     const r = await c.query(`
       SELECT * FROM event_queue
-      WHERE status IN ('pending','retry') AND next_attempt_at<=now()
+      WHERE (status IN ('pending','retry') AND next_attempt_at<=now())
+         OR (status='processing' AND locked_at<now()-interval '5 minutes') -- worker died mid-event
       ORDER BY id
       FOR UPDATE SKIP LOCKED
       LIMIT $1`, [BATCH]);
@@ -37,7 +51,7 @@ async function finishEvent(id) {
 }
 async function failEvent(row, err) {
   const attempts = Number(row.attempts||0)+1;
-  const retryable = !!err.retryable && attempts < 8;
+  const retryable = (!!err.retryable || isTransient(err)) && attempts < 8;
   const delaySec = Math.min(60, Math.pow(2, attempts));
   await pool.query(`
     UPDATE event_queue
@@ -51,14 +65,17 @@ async function processLoop() {
     try {
       const rows = await claimEvents();
       if (!rows.length) { await sleep(POLL); continue; }
-      await Promise.all(rows.map(async row => {
+      await runLanes(rows,async row => {
         try {
           const result = await processEvent(row);
           if (result?.moderation) await removeBlockedClaim(result.moderation);
           await finishEvent(row.id);
         }
-        catch(e) { await failEvent(row,e); }
-      }));
+        catch(e) {
+          if(!e.retryable)console.error('AMMAN EVENT PROCESSING FAILED',{eventId:row.id,error:String(e.message||e)});
+          await failEvent(row,e);
+        }
+      });
     } catch(e) {
       console.error('worker loop error',e);
       await sleep(1000);
@@ -117,6 +134,7 @@ async function heartbeat(){
 }
 (async()=>{
   await initDb();
+  await runMigrations(pool);
   console.log('AMMAN DELIVERY worker started');
   await heartbeat(); setInterval(heartbeat,15000).unref();
   processLoop();

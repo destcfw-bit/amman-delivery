@@ -134,7 +134,12 @@ async function getWahaMessageById(groupId,messageId,{downloadMedia=true}={}){
   }
 }
 
+async function rememberIdentity(db,lid,phone){
+  await db.query(`INSERT INTO whatsapp_identity_map(provider,session_name,lid,phone,updated_at) VALUES('waha',$1,$2,$3,now())
+    ON CONFLICT(provider,session_name,lid) DO UPDATE SET phone=EXCLUDED.phone,updated_at=now() WHERE whatsapp_identity_map.phone<>EXCLUDED.phone`,[wahaConfig().session,lid,phone]);
+}
 async function refreshGroups(){
+  if(process.env.DROPCODE_API_URL)return; // WAHA-only route
   const cfg=wahaConfig();
   const now=Date.now();
   if(now-lastGroupRefreshAt<30000)return;
@@ -154,6 +159,15 @@ async function resolveWahaJid(jid,db,{allowRefresh=true}={}){
     if(q.rowCount)return normalizePhone(q.rows[0].phone);
   }
   async function lookup(){
+    // DropConnect has no /lids route; the old call always returned 404, so no hidden
+    // identity was ever resolved. check-whatsapp returns its verified LID→phone pair.
+    if(process.env.DROPCODE_API_URL){
+      const r=await wahaRequest(`/api/${encodeURIComponent(cfg.session)}/check-whatsapp`,{method:'POST',body:{chatId:lid},timeout:6000});
+      const digits=String(r?.phoneNumber||'').replace(/\D/g,'');
+      const verified=/^\d{10,15}$/.test(digits)&&digits!==lid.split('@')[0].split(':')[0]?normalizePhone(digits):'';
+      if(verified&&db)await rememberIdentity(db,lid,verified);
+      return verified;
+    }
     const data=await wahaRequest(`/api/${encodeURIComponent(cfg.session)}/lids/${encodeURIComponent(lid)}`,{timeout:3500}).catch(e=>{
       if(e.status===404)return null;throw e;
     });
@@ -373,5 +387,5 @@ async function sendWahaText(phone,message){
   return wahaRequest('/api/sendText',{method:'POST',body:{session:cfg.session,chatId,text:String(message||'')},timeout:7000});
 }
 
-module.exports={wahaConfig,wahaRequest,resolveWahaJid,normalizeWahaWebhook,ensureWahaSession,getWahaSessionStatus,getWahaGroupParticipants,getWahaContactName,getDropcodeContactNames,downloadWahaMedia,getWahaMessageById,sendWahaText};
+module.exports={wahaConfig,wahaRequest,resolveWahaJid,rememberIdentity,normalizeWahaWebhook,ensureWahaSession,getWahaSessionStatus,getWahaGroupParticipants,getWahaContactName,getDropcodeContactNames,downloadWahaMedia,getWahaMessageById,sendWahaText};
 
