@@ -1,3 +1,4 @@
+const captainFreeze = require('./captain-chat-freeze.cjs');
 const { REACTIONS, normalizePhone, getQuotedId, getReactionTarget, getReaction, getText } = require('./utils');
 const { tx, pool } = require('./db');
 const { downloadWahaMedia, resolveWahaJid, rememberIdentity } = require('./waha');
@@ -625,7 +626,10 @@ async function processReaction(client, eventId, payload) {
   return {status:'applied',message:'accounting applied'};
 }
 
-async function isFrozenOrder(){return false;} // AMMAN has no chat freeze
+// Orders whose messages were deleted because of a freeze must not be recovered automatically.
+async function isFrozenOrder(client,m){
+  return await captainFreeze.isBlockedMessage(client,m.group,m.original.id)||await captainFreeze.isBlockedMessage(client,m.group,m.reply.id);
+}
 
 async function processEvent(eventRow) {
   // WhatsApp increasingly sends only a hidden LID. Resolve it to the verified phone first
@@ -646,6 +650,16 @@ async function processEvent(eventRow) {
 
     if (payload.messageData?.typeMessage === 'reactionMessage') {
       return processReaction(client,eventRow.id,payload);
+    }
+    // A frozen captain's new messages are deleted, whatever they say. Likes, balances and
+    // earlier orders are not touched. to_jsonb keeps accounting alive if the column is missing.
+    const freezePhone=normalizePhone(payload.senderData?.sender||'');
+    const frozen=freezePhone&&payload.messageData?.typeMessage!=='deletedMessage'?(await client.query(`SELECT id,COALESCE((to_jsonb(captains)->>'chat_frozen')::boolean,false) chat_frozen,to_jsonb(captains)->>'chat_freeze_started_at' chat_freeze_started_at FROM captains WHERE phone=$1`,[freezePhone])).rows[0]:null;
+    if(await captainFreeze.freezeForMessage(client,{captain:frozen,group:groupId,id:payload.idMessage,eventAt:payload.timestamp})){
+      await captainFreeze.recordBlockedMessage(client,{captainId:frozen.id,group:groupId,id:payload.idMessage});
+      // Old messages arriving late are not deleted from the group.
+      const sent=Number(payload.timestamp||0),live=!payload._history&&!payload._recovery&&(!sent||Date.now()/1000-(sent>1e11?sent/1000:sent)<900);
+      return {status:'captain_frozen',freezeModeration:{group:groupId,id:payload.idMessage,live,phone:freezePhone,participant:payload._moderationParticipant||(freezePhone+'@s.whatsapp.net')}};
     }
     const outcome = await upsertMessage(client,payload);
     if (outcome?.blocked) return {status:'blocked_closed_week_debt',moderation:outcome};

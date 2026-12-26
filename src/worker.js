@@ -2,7 +2,9 @@ require('dotenv').config();
 const { pool, initDb } = require('./db');
 const { processEvent } = require('./accounting');
 const { runMigrations } = require('./repair-migration');
-const { removeBlockedClaim } = require('./closed-week-claim-guard');
+const { removeBlockedClaim, deleteGroupMessage } = require('./closed-week-claim-guard');
+const captainFreeze = require('./captain-chat-freeze.cjs');
+const { wahaRequest, wahaConfig } = require('./waha');
 
 const BATCH = Number(process.env.WORKER_BATCH_SIZE || 50);
 const POLL = Number(process.env.WORKER_POLL_MS || 250);
@@ -68,6 +70,13 @@ async function processLoop() {
       await runLanes(rows,async row => {
         try {
           const result = await processEvent(row);
+          if (result?.freezeModeration) {
+            const t=result.freezeModeration;
+            await captainFreeze.moderateFrozenMessage(pool,t,{
+              deleteMessage:async()=>{await deleteGroupMessage({groupId:t.group,messageId:t.id,participant:t.participant});return {deleted:true};},
+              sendNotice:()=>wahaRequest('/api/sendText',{method:'POST',timeout:10000,body:{session:wahaConfig().session,chatId:t.group,text:captainFreeze.noticeFor(t.phone),mentions:[t.phone+'@s.whatsapp.net']}})
+            });
+          }
           if (result?.moderation) await removeBlockedClaim(result.moderation);
           await finishEvent(row.id);
         }

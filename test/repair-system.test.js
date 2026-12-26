@@ -141,6 +141,35 @@ test('AMMAN: waived debts are restored from the log once; paid ones are not',{sk
  const keys=[...p.ready,...p.review].map(x=>x.key);const [a,b]=await Promise.all([api('/api/admin/debt-restore',{method:'POST',body:{keys}}),api('/api/admin/debt-restore',{method:'POST',body:{keys}})]);
  assert.equal(a.restored+b.restored,1);assert.equal(await net(P(16)),-3);await close();assert.equal(await net(P(16)),-3);assert.equal(await net(P(17)),0);
 });
+test('balance adjustment: add and deduct with reason and admin, never twice, history kept',opts,async()=>{
+ const u=`/api/admin/captains/${P(1)}/balance-adjust`,b0=await net(P(1)),body={operation:'add',amount:5,note:'تعويض',admin_name:'أحمد',request_id:'req-00000001'};
+ assert.equal((await api(u,{method:'POST',body,auth:'x'})).status,401);
+ for(const bad of [{amount:0},{note:''},{admin_name:''},{operation:'set'}])assert.equal((await api(u,{method:'POST',body:{...body,...bad}})).status,400);
+ const r=await Promise.all([1,2,3].map(()=>api(u,{method:'POST',body})));assert.ok(r.every(x=>x.ok));
+ assert.ok(Math.abs(await net(P(1))-b0-5)<1e-6);
+ assert.ok((await api(u,{method:'POST',body:{...body,operation:'deduct',amount:5,request_id:'req-00000002'}})).ok);
+ assert.ok(Math.abs(await net(P(1))-b0)<1e-6);
+ const h=await api(`/api/admin/captains/${P(1)}/balance-history`);assert.deepEqual(h.rows.slice(0,2).map(x=>[x.kind,Number(x.delta),x.admin_name]),[['deduct',-5,'أحمد'],['add',5,'أحمد']]);
+});
+test('captain orders: list, totals, filters and admin only',opts,async()=>{
+ const o=q=>api(`/api/admin/captains/${P(1)}/orders?${new URLSearchParams(q)}`);
+ assert.equal((await api(`/api/admin/captains/${P(1)}/orders`,{auth:'x'})).status,401);
+ const all=await o({});assert.ok(all.ok&&all.rows.length>0);assert.ok(all.rows.every(x=>x.producer_phone===P(1)||x.consumer_phone===P(1)));
+ const n=(await db.query("SELECT count(*)::int n FROM claims WHERE $1 IN(producer_phone,consumer_phone)",[P(1)])).rows[0].n;assert.equal(all.summary.orders,n);
+ assert.ok((await o({status:'active'})).rows.every(x=>x.status==='active'));
+ assert.equal((await o({q:'zzz-none'})).rows.length,0);assert.equal((await api('/api/admin/captains/962700000000/orders')).status,404);
+});
+test('frozen captain: new messages deleted, mentioned once, balance untouched, unfreeze restores',opts,async()=>{
+ const p=P(2),now=()=>({at:Math.floor(Date.now()/1000)+1}),f=(frozen,auth=token)=>api('/api/admin/captains/'+p+'/chat-freeze',{method:'PUT',body:{frozen},auth});
+ const dels=()=>calls.filter(c=>c.path==='/api/message').map(c=>c.body.messageId),notes=()=>calls.filter(c=>c.path==='/api/sendText'&&/مجمّد/.test(c.body.text));
+ assert.equal((await f(true,'x')).status,401);const b0=await net(p);
+ assert.ok((await f(true)).ok);assert.equal((await api('/api/admin/captains-list')).rows.find(x=>x.phone===p).chat_frozen,true);
+ await sleep(1100);await msg('FZ1',p,'مرحبا','',now());await msg('FZ2',p,'صباح الخير','',now());await msg('FZOK',P(1),'مرحبا','',now());
+ assert.ok(dels().includes('FZ1')&&dels().includes('FZ2')&&!dels().includes('FZOK'));
+ assert.equal(notes().length,1);assert.ok(notes()[0].body.text.includes('@'+p));assert.deepEqual(notes()[0].body.mentions,[p+'@s.whatsapp.net']);
+ assert.equal(await net(p),b0);assert.ok(!calls.some(c=>/participants\/remove/.test(c.path)));
+ assert.ok((await f(false)).ok);await sleep(1100);await msg('FZ3',p,'رجعت','',{at:Math.floor(Date.now()/1000)+2});assert.ok(!dels().includes('FZ3'));
+});
 test('a database error does not take the server down',opts,async()=>{
  await db.query('ALTER TABLE support_tickets RENAME TO st_x');await db.query('ALTER TABLE captains RENAME COLUMN status_reason TO sr');
  assert.ok((await api('/api/admin/captains-list')).status>=500);assert.equal(server.exitCode,null);assert.equal((await fetch(`http://127.0.0.1:${PORT}/health`)).status,200);

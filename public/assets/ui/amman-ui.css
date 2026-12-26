@@ -695,3 +695,17 @@ body.amman-captain .settlement .settlement-wallet-copy:focus-visible{outline:3px
 #s-debt-restore h4{margin:18px 0 8px}
 .oa-text{white-space:pre-wrap!important;min-width:170px;max-width:340px;overflow-wrap:anywhere}
 .oa-pick,.dr-pick{width:22px;height:22px}
+/* Balance and captain orders */
+.ct-balance>div,.ct-sum>div,.ct-order{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--surface-2)}
+.ct-actions{display:flex;flex-wrap:wrap;gap:6px;width:240px;margin-top:8px}.ct-actions .btn{min-height:32px;padding:5px 9px;font-size:11.5px}
+.ct-wrap{white-space:normal!important;min-width:150px;max-width:320px;overflow-wrap:anywhere}
+.ct-balance{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ct-balance small,.ct-sum small{display:block;color:var(--muted);font-size:11px}.ct-balance b{font-size:26px}.ct-sum b{font-size:18px}
+.ct-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:12px 0}
+.ct-tabs{display:flex;gap:7px;margin-bottom:10px}.ct-tabs .btn{flex:1}
+.ct-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ct-filters .ct-full{grid-column:1/-1}
+.ct-order{margin-top:9px}.ct-order header{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12px}.ct-order time{color:var(--muted);margin-inline-start:auto}
+.ct-order p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.8;margin:10px 0}.ct-order p:empty{display:none}
+.ct-order dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0;font-size:12px}.ct-order dt{color:var(--muted);font-size:11px}.ct-order dd{margin:3px 0 0;overflow-wrap:anywhere}
+.ct-pages{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:14px;font-size:12px}
+@media(max-width:800px){.ct-filters{grid-template-columns:1fr 1fr}.ct-order time{margin:0;width:100%}.ct-order dl{grid-template-columns:1fr 1fr}}

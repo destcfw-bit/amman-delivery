@@ -1,3 +1,4 @@
+const captainFreeze = require('./captain-chat-freeze.cjs');
 require('dotenv').config();
 const express = require('express');
 const helmet = require('helmet');
@@ -398,9 +399,9 @@ async function ensureOldBalanceCarry(client,weekId){
   return ins.rowCount;
 }
 
-async function weeklyRows(weekId){
-  await ensureOldBalanceCarry(pool,weekId);
-  const r=await pool.query(`
+async function weeklyRows(weekId,db=pool,phone=null){
+  await ensureOldBalanceCarry(db,weekId);
+  const r=await db.query(`
     WITH mov AS (
       SELECT c.phone,
         COALESCE(SUM(CASE WHEN m.status='active' AND m.direction='production' THEN m.amount ELSE 0 END),0) production,
@@ -442,8 +443,9 @@ async function weeklyRows(weekId){
     LEFT JOIN adj a ON a.captain_phone=c.phone
     LEFT JOIN corr ON corr.captain_phone=c.phone
     LEFT JOIN ch ON ch.captain_phone=c.phone
+    WHERE $2::text IS NULL OR c.phone=$2
     ORDER BY c.active DESC,c.name ASC
-  `,[weekId]);
+  `,[weekId,phone]);
   return r.rows;
 }
 function greenConfig(){
@@ -1243,9 +1245,19 @@ app.get('/api/admin/export-captains',auth,async(req,res)=>{
   }catch(e){res.status(500).json({ok:false,error:'CAPTAINS_EXPORT_FAILED'});}
 });
 
+app.put('/api/admin/captains/:phone/chat-freeze',auth,async(req,res)=>{try{
+ const phone=normalizePhone(req.params.phone);
+ if(!phone||typeof req.body?.frozen!=='boolean')return res.status(400).json({ok:false,error:'INVALID_FREEZE'});
+ const cap=(await pool.query('SELECT id FROM captains WHERE phone=$1',[phone])).rows[0];
+ if(!cap)return res.status(404).json({ok:false,error:'CAPTAIN_NOT_FOUND'});
+ const result=await captainFreeze.setFreeze(pool,cap.id,req.body.frozen,req.user?.username||'admin');
+ await audit('CAPTAIN_CHAT_FREEZE',{phone,...result});
+ res.json({ok:true,...result});
+}catch(e){console.error('CHAT FREEZE FAILED',e.message);res.status(e.statusCode||500).json({ok:false,error:'CHAT_FREEZE_FAILED'});}});
+
 app.get('/api/admin/captains-list',auth,async(req,res)=>{
   await ensureCaptainExemptions();
-  const r=await pool.query(`SELECT captains.id,captains.name,captains.phone,captains.active,captains.status_reason,captains.status_checked_at,captains.last_group_seen_at,captains.password_changed,captains.onboarding_completed,captains.payment_method,captains.payment_details,captains.payment_updated_at,captains.last_login_at,captains.created_at,captains.updated_at,COALESCE(e.floor_exempt,false) floor_exempt,COALESCE(e.deduction_exempt,false) deduction_exempt FROM captains LEFT JOIN captain_charge_exemptions e ON e.captain_phone=captains.phone ORDER BY captains.active DESC, CASE WHEN captains.name ~* '^[[:space:]]*T[[:space:]]*[0-9]+' THEN regexp_replace(captains.name,'[^0-9]','','g')::bigint ELSE 9223372036854775807 END, captains.name ASC`);
+  const r=await pool.query(`SELECT captains.id,COALESCE((to_jsonb(captains)->>'chat_frozen')::boolean,false) chat_frozen,captains.name,captains.phone,captains.active,captains.status_reason,captains.status_checked_at,captains.last_group_seen_at,captains.password_changed,captains.onboarding_completed,captains.payment_method,captains.payment_details,captains.payment_updated_at,captains.last_login_at,captains.created_at,captains.updated_at,COALESCE(e.floor_exempt,false) floor_exempt,COALESCE(e.deduction_exempt,false) deduction_exempt FROM captains LEFT JOIN captain_charge_exemptions e ON e.captain_phone=captains.phone ORDER BY captains.active DESC, CASE WHEN captains.name ~* '^[[:space:]]*T[[:space:]]*[0-9]+' THEN regexp_replace(captains.name,'[^0-9]','','g')::bigint ELSE 9223372036854775807 END, captains.name ASC`);
   res.json({ok:true,rows:r.rows});
 });
 
@@ -3134,6 +3146,7 @@ async function deliverWeeklyAnnouncements(){
 
 
 require('./order-audit').setup({app,pool,auth});
+require('./admin-captain-tools')({app,pool,auth,weeklyRows,normalizePhone,notifyCaptain,recoverWhatsappMedia});
 require('./debt-restore').setup({app,pool,auth});
 app.use((err,req,res,next)=>{
   console.error('REQUEST FAILED',req.method,req.path,err?.message||err);

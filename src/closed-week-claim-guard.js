@@ -70,7 +70,7 @@ async function sendDebtReminder({session,groupId,messageId,participant,captainPh
   return {warningSent:true};
 }
 
-async function removeBlockedClaim({ groupId, messageId, participant, captainPhone }) {
+async function deleteGroupMessage({ groupId, messageId, participant }) {
   const cfg = wahaConfig();
   if (!cfg.session) throw new Error('AMMAN_MODERATION_SESSION_MISSING');
   if (!groupId.endsWith('@g.us')) throw new Error('AMMAN_MODERATION_NOT_GROUP');
@@ -89,9 +89,14 @@ async function removeBlockedClaim({ groupId, messageId, participant, captainPhon
   if(deleted?.error || deleted?.ok===false)
     throw new Error('AMMAN_MODERATION_DELETE_REJECTED');
   const deleteMs=Date.now()-deleteStartedAt;
-  console.info('AMMAN DEBT DELETE ACCEPTED',{messageId,deleteMs});
+  console.info('AMMAN MODERATION DELETE ACCEPTED',{messageId,deleteMs});
+  return cfg.session;
+}
+
+async function removeBlockedClaim({ groupId, messageId, participant, captainPhone }) {
+  const session=await deleteGroupMessage({groupId,messageId,participant});
   try{
-    const reminder=await sendDebtReminder({session:cfg.session,groupId,messageId,participant,captainPhone});
+    const reminder=await sendDebtReminder({session,groupId,messageId,participant,captainPhone});
     return {deleted:true,...reminder};
   }catch(error){
     // The claim stays blocked and its deletion remains successful even if the
@@ -102,5 +107,5 @@ async function removeBlockedClaim({ groupId, messageId, participant, captainPhon
 
 }
 
-module.exports = {hasUnsettledClosedDebt, removeBlockedClaim};
+module.exports = {hasUnsettledClosedDebt, removeBlockedClaim, deleteGroupMessage};
 
